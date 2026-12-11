@@ -26,6 +26,7 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - **`first_redeem_date` goes up to 2019-11-20 (after the as-of date).** Redemptions on/after the as-of date are treated as "not redeemed" to avoid post-campaign leakage.
 - Raw types: client_id/transaction_id/store_id/product_id VARCHAR; points and sums DOUBLE; first_issue/redeem_date TIMESTAMP; age BIGINT; treatment_flg/target BIGINT.
 - Age cleaning rule: raw age ranges -7491 → 1901; 0.44% outside [14, 100]. `age_clean` = age if 14 ≤ age ≤ 100 else NULL; `age_band` 'unknown' when NULL.
+- Products join coverage: 100% of purchase lines match a product. has_redeemed (before as-of): 79.9% of clients. age_band 'unknown': 0.44%.
 - Gender: U 185,706 · F 147,649 · M 66,807.
 
 ## Decisions
