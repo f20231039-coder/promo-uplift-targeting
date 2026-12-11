@@ -72,9 +72,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 ## Results (fill with real numbers)
 | Metric | Value |
 |---|---|
-| SRM p-value | |
-| ATE (pp, 95% CI) | |
-| CUPED variance reduction | |
+| SRM p-value | 0.863 (χ² 0.03; T 99,981 / C 100,058); all 15 |SMD| < 0.01 |
+| ATE (pp, 95% CI) | +3.32 pp [2.90, 3.75]; conv 63.65% vs 60.33%; rel. lift 5.5%; 33 extra buyers / 1,000 SMS; bootstrap CI [2.90, 3.77] |
+| CUPED variance reduction | 13.7% (CUPED ATE +3.22 pp [2.82, 3.61]; regression adj. identical) |
 | Best model / Qini AUC | |
 | Uplift@30% (model vs random) | |
 | Recommended targeting share | |
