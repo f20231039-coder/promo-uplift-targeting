@@ -25,3 +25,18 @@ def test_segments_table():
     s = read_table("segments")
     assert set(s.segment_var) == set(load_config()["segments"])
     assert (s.p_adj >= s.p_value - 1e-12).all()
+
+
+def test_models_tables():
+    s = read_table("scores")
+    assert len(s) == 200039
+    for c in ["uplift_s", "uplift_t", "uplift_ct", "uplift_x", "uplift_forest", "p_response", "p_control"]:
+        assert s[c].notna().all(), c
+    mc = read_table("model_comparison")
+    assert mc.is_best.sum() == 2  # the best model's valid and test rows
+    valid = mc[mc.split == "valid"]
+    best = valid[valid.is_best].iloc[0]
+    assert best.qini_auc == valid.qini_auc.max()  # chosen on valid, never on test
+    assert set(read_table("deciles").model) >= {"s", "t", "ct", "x", "forest"}
+    meta = read_table("run_meta").set_index("key").value
+    assert meta["best_model"] == best.model
