@@ -1,0 +1,20 @@
+paths: {raw_dir: data/raw, warehouse: data/warehouse.duckdb, models_dir: models, exports_dir: dashboard/data}
+source:
+  base_url: https://huggingface.co/datasets/pytorch-lifestream/retailhero-uplift/resolve/main/data
+  files: {clients: 7634884, products: 1054470, purchases: 608830890, uplift_train: 1182429, uplift_test: 1074829}  # name: bytes of <name>.csv.gz
+duckdb: {memory_limit: 8GB, threads: 6}
+experiment:
+  alpha: 0.05
+  bootstrap_n: 1000
+  smd_threshold: 0.1
+  balance_features: [age_clean, card_tenure_days, has_redeemed, days_since_last_txn, txn_count, txn_count_last_30d, total_spend, avg_basket, spend_trend, regular_points_spent, express_points_spent_share, n_unique_products, n_unique_stores, own_brand_share, weekend_share]
+  cuped_covariates: [txn_count_last_30d, txn_count, avg_basket]
+segments: [age_band, gender, recency_bucket, frequency_bucket, tenure_bucket, has_redeemed, uses_express_points]
+models: {seed: 42, lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 200}}
+quadrants: {persuadable_quantile: 0.70, sleeping_dog_quantile: 0.10, response_quantile: 0.50}
+policy:
+  population: 100000            # profit reported per 100k customers
+  margin_default: 0.20
+  margin_grid: [0.15, 0.20, 0.25, 0.30]
+  sms_cost: {low: null, mid: null, high: null}   # filled in Task 14 (₽ original, assumption)
+  shares: 21                    # 0%, 5%, ..., 100%

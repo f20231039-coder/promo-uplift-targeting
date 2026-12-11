@@ -1,0 +1,50 @@
+[project]
+name = "nudge"
+version = "0.1.0"
+description = "Who Needs the Nudge? Promo campaign targeting with uplift modeling on X5 RetailHero"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "duckdb>=1.1",
+    "dbt-core>=1.9",
+    "dbt-duckdb>=1.9",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "numpy>=1.26,<2.0",
+    "scipy>=1.11",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.4",
+    "lightgbm>=4.3",
+    "scikit-uplift>=0.5.1",
+    "causalml>=0.15",
+    "shap>=0.45",
+    "joblib>=1.3",
+    "pyyaml>=6",
+    "requests>=2.31",
+    "matplotlib>=3.8",
+    "jupyter>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "sqlfluff>=3.2", "sqlfluff-templater-dbt>=3.2"]
+agent = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nudge"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the real DuckDB warehouse built from X5 data"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
