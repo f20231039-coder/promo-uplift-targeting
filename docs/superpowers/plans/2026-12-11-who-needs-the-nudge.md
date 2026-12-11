@@ -21,7 +21,7 @@
 - Never load all of `purchases` into pandas. DuckDB settings: `memory_limit: 8GB`, `threads: 6`.
 - **Never use `uplift_test`** for evaluation. Splits come from `experiment_units.split` (60/20/20, stratified by `treatment_flg × target`, hash of `client_id` + seed).
 - **Choose on valid, report on test:** model choice, hyperparameters, recommended share are selected on `valid`; `test` is scored once for reporting.
-- **Beats random** = test bootstrap (1,000) 95% CI of Qini AUC excludes 0 **and** Qini AUC > S-learner's.
+- **Beats random** (revised, user approved) = test bootstrap (1,000) 95% CI of Qini AUC excludes 0 **and** not significantly worse than the S-learner (paired-bootstrap diff CI upper bound ≥ 0). Models are tuned/chosen by 3-fold CV on train+valid; test scored once.
 - `purchase_sum` repeats per line within a transaction: aggregate with `max`/`any_value`, never `sum`.
 - Money labelled "₽ (original)"; SMS cost and margin labelled "assumption". Never convert to rupees.
 - Score columns: `uplift_s`, `uplift_t`, `uplift_ct`, `uplift_x`, `uplift_forest`; plus `p_response`, `p_control`.

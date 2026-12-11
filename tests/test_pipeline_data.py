@@ -41,3 +41,18 @@ def test_models_tables():
     assert set(read_table("deciles").model) >= {"s", "t", "ct", "x", "forest"}
     meta = read_table("run_meta").set_index("key").value
     assert meta["best_model"] == best.model
+
+
+def test_policy_tables():
+    rec = read_table("policy_recommendation").set_index("sms_cost_level")
+    assert len(rec) == 3
+    assert rec.loc["high", "share"] <= rec.loc["low", "share"]
+    s = read_table("scores")
+    assert set(s.quadrant) <= {"persuadable", "sure_thing", "lost_cause", "sleeping_dog"}
+    assert s.decile.between(1, 10).all()
+    qp = read_table("quadrant_profiles")
+    assert qp.n.sum() == (s.split == "test").sum()
+    assert len(read_table("shap_importance")) > 0
+    pc = read_table("profit_curve")
+    assert set(pc.strategy) == {"uplift", "response", "random", "send_all"}
+    assert (pc[pc.share == 0].profit == 0).all()

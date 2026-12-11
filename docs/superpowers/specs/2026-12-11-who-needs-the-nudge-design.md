@@ -71,9 +71,13 @@ list are optional and come last.
 - *(Claude's call, from review)* **Choose on valid, report on test.** The best model, its hyperparameters and the recommended
   targeting share are all selected on the validation split; the test split is scored once and only for reporting
   (Qini, uplift@30%, deciles, profit curve). This keeps the headline profit number unbiased.
-- *(Claude's call, from review)* **"Clearly beats random"** = on test, the bootstrap (1,000 resamples) 95% CI of Qini AUC excludes 0
-  **and** the model's Qini AUC is above the S-learner's. If it fails: the policy uses Stage 3 segment rules; dashboard
-  Pages 3–4, quadrants and SHAP stay but carry an explicit "model not reliably better than random" caveat, and the memo says so.
+- **"Clearly beats random"** *(revised 2026-12-11, user approved)*: on test, the bootstrap (1,000) 95% CI of Qini AUC
+  excludes 0 **and** the model is not significantly worse than the S-learner (paired-bootstrap CI of the Qini difference
+  has upper bound ≥ 0). The original "Qini above the S-learner" rule turned out to be a coin flip, because the learners
+  tie on X5. If it fails: the policy uses Stage 3 segment rules and the dashboard/memo carry an explicit caveat.
+- **Model selection** *(revised 2026-12-11)*: tune and choose by 3-fold CV on train+valid (test untouched), refit on
+  train+valid, score test once. Non-test rows carry out-of-fold scores, so "choose on valid" steps use honest predictions.
+  Candidate `ensemble` = mean predicted uplift of the two best CV learners.
 - *(Claude's call, from review)* **No X5 rows are committed to git.** CI runs ruff, sqlfluff, `dbt parse`/`compile` and pytest
   (pytest uses small hand-built frames). The full `dbt build` runs locally. Creating a GitHub remote and pushing is asked of the user at Stage 5.
 - Frontend (Stage 6 only): Next.js App Router + TypeScript, Node 26 LTS, pnpm, Tailwind + shadcn/ui, Recharts.

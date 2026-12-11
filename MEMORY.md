@@ -41,6 +41,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 | 2026-12-11 | Bucket edges: recency 0-2/3-6/7-13/14+ days; frequency 1-7/8-15/16-30/31+ txns; tenure <6m/6-12m/12-18m/18m+ | Quartiles of the real distributions (recency 2/5/10 d; txns 8/15/27; tenure 272/488/606 d) |
 | 2026-12-11 | Category features use products.level_2 (42 categories) | level_1 too coarse (3), level_3+ too sparse for entropy/share |
 | 2026-12-11 | Redemptions on/after as-of (2019-03-19) count as "not redeemed" | first_redeem_date extends to 2019-11 — would leak post-campaign behaviour |
+| 2026-12-11 | Tune/choose uplift models by 3-fold CV on train+valid; refit on train+valid; score test once; non-test rows get out-of-fold scores | One 40k valid split was too noisy to pick between models (Qini CI ±0.006) |
+| 2026-12-11 | Regularized LightGBM grid (lr 0.02, 7–15 leaves, min_child_samples 1000–2000, col/row subsampling) | Raised CV Qini for every learner (T .0087→.0144, CT .0081→.0131, S .0136→.0156) |
+| 2026-12-11 | "Beats random" = Qini CI > 0 and not significantly worse than S-learner (paired bootstrap) — user approved | Learners tie on X5 (all paired diffs vs S include 0); "Qini > S" was a coin flip |
 | | | |
 
 ## Conventions
@@ -64,10 +67,27 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - (add as you discover)
 
 ## Status
-- Current week: 0
-- Last completed task: docs written
-- Next task: repo setup + dbt init
-- Blockers: none
+- Current stage: **3 → 4** (uplift models accepted by user 2026-12-11; policy step written, not yet run)
+- Branch: `build/whole-project` (merge base `61c9dad` on `main`). Not pushed; no remote yet.
+- Last completed: Tasks 1–13 done (Task 12 = CV-tuned models + revised "beats random" rule); power.py, explain.py, export.py, dashboard/BUILD_GUIDE.md written early.
+- Next task: see **Handover** below.
+- Blockers: none. Waiting on user later for: Power BI build, Node 26 + pnpm install, Ollama install, GitHub remote/push.
+
+## Handover (2026-12-11, read this first)
+Plan: `docs/superpowers/plans/2026-12-11-who-needs-the-nudge.md` · Spec: `docs/superpowers/specs/2026-12-11-who-needs-the-nudge-design.md` (spec wins).
+Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-the-nudge/progress.md` — every task line + every `Ruling:`. Execution mode: **native** (superpowers:executing-plans), final whole-branch review still to do.
+User rules: stop only on surprises (adaptation rules), **improve weak results before the next stage**, ₹0 setup (free tools only).
+
+1. **Check the evaluate step.** `python -m nudge.pipeline evaluate` was started in the background at handover. If `analysis.model_comparison` has the columns `diff_vs_s_ci_low/high`, it finished; else rerun it (~10–15 min):
+   `uv run python -W ignore -m nudge.pipeline evaluate`
+   Expected: best = `ensemble` (mean of S + X uplift), test Qini ≈ 0.0093, CI > 0, diff vs S ≈ −0.0002 [−0.003, +0.003] → `best_model_beats_random = True` under the revised rule.
+   Then `uv run pytest tests/test_pipeline_data.py -k "models or readout or segments"`.
+2. **Run Task 14:** `uv run python -W ignore -m nudge.pipeline policy` (code in `run_policy`, uncommitted test `test_policy_tables` already added). It writes SMS cost defaults into `configs/config.yaml` once (mid = ATE × avg basket × 20% margin = break-even; low ½, high 2×) — record them in Decisions. Check the result is good (profit curve beats send-all/random at mid cost); if not, improve before Stage 5. Then `pytest tests/test_pipeline_data.py`, fill Results rows, commit "feat: targeting policy, sensitivity, quadrants, SHAP".
+3. **Task 15:** add `run_power` (MDE 0.5/1/2/3 pp at observed control conversion 0.6033, with/without CUPED VR 0.137) → `analysis.power`; write `reports/next_experiment_plan.md`; notebook 03; commit.
+4. **Tasks 16–17:** run `python -m nudge.export`; fill `{…}` placeholders in `dashboard/BUILD_GUIDE.md` with real numbers; memo + PDF; README Results; dbt docs lineage screenshot; `.github/workflows/ci.yml`; drop the unusable `pyarrow` dependency from pyproject (needs numpy≥2; exports use DuckDB COPY).
+5. **Stage 6 (Tasks 18–22)** Text-to-SQL add-on, then **final whole-branch review** (superpowers:executing-plans "Final Review").
+
+Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed: `/models/`); always `read_text/write_text(encoding="utf-8")` on Windows (a cp1252 write once truncated `_marts.yml`); DuckDB ≥1.4 has no `Relation.fetchone()`; `transaction_id` is only unique per client; points spent are negative; `first_redeem_date` runs past the as-of date. A full model retrain (`pipeline models`) takes ~30 min; `evaluate` ~10–15 min.
 
 ## Results (fill with real numbers)
 | Metric | Value |
@@ -75,8 +95,8 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 | SRM p-value | 0.863 (χ² 0.03; T 99,981 / C 100,058); all 15 |SMD| < 0.01 |
 | ATE (pp, 95% CI) | +3.32 pp [2.90, 3.75]; conv 63.65% vs 60.33%; rel. lift 5.5%; 33 extra buyers / 1,000 SMS; bootstrap CI [2.90, 3.77] |
 | CUPED variance reduction | 13.7% (CUPED ATE +3.22 pp [2.82, 3.61]; regression adj. identical) |
-| Best model / Qini AUC | |
-| Uplift@30% (model vs random) | |
+| Best model / Qini AUC | ensemble (S+X), CV-chosen. Test Qini 0.0093 [0.0026, 0.0158]; all learners tie with S (paired diffs include 0); response model −0.0013 |
+| Uplift@30% (model vs random) | test 5.6 pp (ensemble; learners 4.7–6.1 pp) vs 3.3 pp random ≈ 1.7× |
 | Recommended targeting share | |
 | Profit vs send-to-all (at default assumptions) | |
 | Text-to-SQL execution accuracy / unsafe blocked / false blocks | |
@@ -89,3 +109,4 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 | Date | What was done | Next |
 |---|---|---|
 | 2026-10-31 | Project docs created | Week 0 setup |
+| 2026-12-11 | Design + plan approved; Stages 0–3 built: data loaded & verified, dbt staging/intermediate/marts (all tests pass), readout (+3.32 pp, SRM ok, CUPED −13.7% var), segments, 5 uplift models + ensemble with CV tuning; revised beats-random rule approved | Check evaluate output, then Task 14 policy (see Handover) |

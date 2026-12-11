@@ -47,8 +47,21 @@ def bootstrap_qini_ci(y, t, score, n_boot: int = 1000, seed: int = 0) -> tuple[f
     return float(lo), float(hi)
 
 
-def beats_random(ci: tuple[float, float], qini: float, s_learner_qini: float) -> bool:
-    return bool(ci[0] > 0 and qini > s_learner_qini)
+def paired_qini_diff_ci(y, t, score, ref_score, n_boot: int = 1000, seed: int = 0) -> tuple[float, float]:
+    """95% CI of Qini(score) - Qini(ref_score) on the same bootstrap resamples."""
+    y, t, a, b = map(np.asarray, (y, t, score, ref_score))
+    rng = np.random.default_rng(seed)
+    diffs = np.empty(n_boot)
+    for i in range(n_boot):
+        idx = rng.integers(0, len(y), len(y))
+        diffs[i] = qini_auc_score(y[idx], a[idx], t[idx]) - qini_auc_score(y[idx], b[idx], t[idx])
+    lo, hi = np.quantile(diffs, [0.025, 0.975])
+    return float(lo), float(hi)
+
+
+def beats_random(qini_ci: tuple[float, float], diff_vs_s_ci: tuple[float, float]) -> bool:
+    """Qini CI above 0, and not significantly worse than the S-learner baseline."""
+    return bool(qini_ci[0] > 0 and diff_vs_s_ci[1] >= 0)
 
 
 def qini_curve_points(y, t, score, n_points: int = 101) -> pd.DataFrame:

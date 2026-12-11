@@ -4,6 +4,7 @@ from nudge.evaluate import (
     beats_random,
     bootstrap_qini_ci,
     decile_table,
+    paired_qini_diff_ci,
     qini_auc,
     qini_curve_points,
     uplift_at_k,
@@ -50,9 +51,19 @@ def test_bootstrap_qini_ci_excludes_zero_for_good_score():
 
 
 def test_beats_random_rule():
-    assert beats_random((0.01, 0.05), 0.03, 0.02)
-    assert not beats_random((-0.01, 0.05), 0.03, 0.02)
-    assert not beats_random((0.01, 0.05), 0.02, 0.03)
+    # qini CI above 0 and not significantly worse than the S-learner (paired diff CI upper bound >= 0)
+    assert beats_random((0.01, 0.05), (-0.003, 0.003))
+    assert not beats_random((-0.01, 0.05), (-0.003, 0.003))
+    assert not beats_random((0.01, 0.05), (-0.006, -0.001))
+
+
+def test_paired_qini_diff_ci_detects_better_score():
+    x, t, y = sim()
+    rnd = np.random.default_rng(5).random(len(x))
+    lo, hi = paired_qini_diff_ci(y, t, x, rnd, n_boot=200, seed=0)
+    assert lo > 0
+    lo, hi = paired_qini_diff_ci(y, t, x, x, n_boot=50, seed=0)
+    assert lo == hi == 0
 
 
 def test_qini_curve_points_shape():
