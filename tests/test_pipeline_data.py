@@ -19,3 +19,9 @@ def test_readout_tables():
     assert r.avg_basket_value > 0
     b = read_table("balance")
     assert len(b) == len(load_config()["experiment"]["balance_features"])
+
+
+def test_segments_table():
+    s = read_table("segments")
+    assert set(s.segment_var) == set(load_config()["segments"])
+    assert (s.p_adj >= s.p_value - 1e-12).all()

@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from nudge import experiment as ex
+from nudge.segments import all_segment_lifts
 from nudge.config import load_config
 from nudge.db import connect, save_table
 
@@ -59,7 +60,16 @@ def run_readout() -> None:
     print(balance.to_string())
 
 
-STEPS = {"readout": run_readout}
+def run_segments() -> None:
+    cfg = load_config()
+    cols = cfg["segments"]
+    df = load_units(", ".join(["client_id", "treatment_flg", "target", *cols]))
+    out = all_segment_lifts(df, cols, alpha=cfg["experiment"]["alpha"])
+    save_table(out, "segments")
+    print(out.round(4).to_string())
+
+
+STEPS = {"readout": run_readout, "segments": run_segments}
 
 
 def main(argv: list[str]) -> None:
