@@ -67,7 +67,7 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - (add as you discover)
 
 ## Status
-- Current stage: **3 → 4** (uplift models accepted by user 2026-12-11; policy step written, not yet run)
+- Current stage: **4** (Stage 3 complete: evaluate step finished, best model passes the revised rule; policy step written, not yet run)
 - Branch: `build/whole-project` (merge base `61c9dad` on `main`). Not pushed; no remote yet.
 - Last completed: Tasks 1–13 done (Task 12 = CV-tuned models + revised "beats random" rule); power.py, explain.py, export.py, dashboard/BUILD_GUIDE.md written early.
 - Next task: see **Handover** below.
@@ -78,10 +78,7 @@ Plan: `docs/superpowers/plans/2026-12-11-who-needs-the-nudge.md` · Spec: `docs/
 Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-the-nudge/progress.md` — every task line + every `Ruling:`. Execution mode: **native** (superpowers:executing-plans), final whole-branch review still to do.
 User rules: stop only on surprises (adaptation rules), **improve weak results before the next stage**, ₹0 setup (free tools only).
 
-1. **Check the evaluate step.** `python -m nudge.pipeline evaluate` was started in the background at handover. If `analysis.model_comparison` has the columns `diff_vs_s_ci_low/high`, it finished; else rerun it (~10–15 min):
-   `uv run python -W ignore -m nudge.pipeline evaluate`
-   Expected: best = `ensemble` (mean of S + X uplift), test Qini ≈ 0.0093, CI > 0, diff vs S ≈ −0.0002 [−0.003, +0.003] → `best_model_beats_random = True` under the revised rule.
-   Then `uv run pytest tests/test_pipeline_data.py -k "models or readout or segments"`.
+1. ~~Check the evaluate step~~ **Done 2026-12-11 (took ~65 min).** `analysis.model_comparison` is final: best = `ensemble` (S+X), test Qini 0.0093 [0.0026, 0.0158], diff vs S [−0.0032, +0.0028] → `best_model_beats_random = True`. All 5 learners + ensemble pass the revised rule; the response ("likely buyer") model fails (worse than S, CI includes 0). Data tests for readout/segments/models pass.
 2. **Run Task 14:** `uv run python -W ignore -m nudge.pipeline policy` (code in `run_policy`, uncommitted test `test_policy_tables` already added). It writes SMS cost defaults into `configs/config.yaml` once (mid = ATE × avg basket × 20% margin = break-even; low ½, high 2×) — record them in Decisions. Check the result is good (profit curve beats send-all/random at mid cost); if not, improve before Stage 5. Then `pytest tests/test_pipeline_data.py`, fill Results rows, commit "feat: targeting policy, sensitivity, quadrants, SHAP".
 3. **Task 15:** add `run_power` (MDE 0.5/1/2/3 pp at observed control conversion 0.6033, with/without CUPED VR 0.137) → `analysis.power`; write `reports/next_experiment_plan.md`; notebook 03; commit.
 4. **Tasks 16–17:** run `python -m nudge.export`; fill `{…}` placeholders in `dashboard/BUILD_GUIDE.md` with real numbers; memo + PDF; README Results; dbt docs lineage screenshot; `.github/workflows/ci.yml`; drop the unusable `pyarrow` dependency from pyproject (needs numpy≥2; exports use DuckDB COPY).
