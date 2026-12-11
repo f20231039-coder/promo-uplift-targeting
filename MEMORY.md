@@ -38,6 +38,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 | (setup) | Power BI primary, Tableau Public fallback | Power BI Desktop is Windows-only |
 | 2026-11-18 | Add Text-to-SQL agent with guardrails as a Should add-on (Week 6) | Adds LLM + LangGraph + safety skills to the SQL project; dbt docs give clean schema context |
 | 2026-11-18 | All apps run on Node.js 26 LTS (Next.js + TypeScript), not Streamlit; Power BI/Tableau stays as the BI deliverable; Python stays for data, models and agents | Author's choice; production-style web stack; Python writes outputs or serves APIs that the Next.js app uses |
+| 2026-12-11 | Bucket edges: recency 0-2/3-6/7-13/14+ days; frequency 1-7/8-15/16-30/31+ txns; tenure <6m/6-12m/12-18m/18m+ | Quartiles of the real distributions (recency 2/5/10 d; txns 8/15/27; tenure 272/488/606 d) |
+| 2026-12-11 | Category features use products.level_2 (42 categories) | level_1 too coarse (3), level_3+ too sparse for entropy/share |
+| 2026-12-11 | Redemptions on/after as-of (2019-03-19) count as "not redeemed" | first_redeem_date extends to 2019-11 — would leak post-campaign behaviour |
 | | | |
 
 ## Conventions
@@ -51,6 +54,10 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 ## Gotchas / things learned
 - Small average uplift means wide CIs. Don't over-claim segment differences; correct for multiple comparisons.
 - Class transformation assumes ~50/50 treatment. Check it holds (it should).
+- Points **spent** are stored as negative numbers in purchases (6.2% of txns spend regular points, 1.1% express). Use abs() for spend features.
+- Every uplift_train client has pre-campaign purchases (0 without).
+- DuckDB ≥1.4: `con.sql(...)` relations have no fetchone(); use `con.execute(...)`.
+- dbt: if tests silently vanish after a failed run, `dbt parse --no-partial-parse`.
 - (add as you discover)
 
 ## Status
