@@ -10,7 +10,7 @@ Estimated: 5 weeks part-time (~12–15 hrs/week). Tick boxes as you go and updat
 - **Done when:** `dbt debug` passes on a fresh clone
 
 ## Week 1: Load + staging + EDA
-- [ ] `load.py`: download via `fetch_x5()`; products.csv from HF mirror `dllllb/retailhero-uplift`; load into DuckDB `raw` schema
+- [ ] `load.py`: download via `fetch_x5()`; products.csv from HF mirror `pytorch-lifestream/retailhero-uplift`; load into DuckDB `raw` schema
 - [ ] Record row counts, products columns and **max transaction date** in MEMORY.md
 - [ ] Staging models: `stg_clients` (age cleaning rules), `stg_purchases`, `stg_products`, `stg_uplift_train`
 - [ ] Source + generic tests in `_staging.yml`

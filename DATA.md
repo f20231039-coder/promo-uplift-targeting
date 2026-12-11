@@ -8,7 +8,7 @@
 | Origin | RetailHero hackathon, winter 2019, hosted on ods.ai ("X5 Retail Hero: Uplift Modeling for Promotional Campaign") |
 | Official page | https://ods.ai/competitions/x5-retailhero-uplift-modeling/data |
 | Easiest access | `scikit-uplift`: `sklift.datasets.fetch_x5()` (clients, train, purchases) |
-| Full mirror incl. products | Hugging Face: `dllllb/retailhero-uplift` (clients, products, purchases, uplift_train, uplift_test) |
+| Full mirror incl. products | Hugging Face: `pytorch-lifestream/retailhero-uplift` (clients, products, purchases, uplift_train, uplift_test) |
 | Size | ~647 MB compressed, ~4.17 GB uncompressed (CSV) |
 | License | Released for public competition/research use. Check the ods.ai page terms before any commercial use; credit X5 in README |
 

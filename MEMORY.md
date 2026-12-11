@@ -16,14 +16,17 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 7. **Text-to-SQL agent (add-on) is read-only and marts-only.** Never expose raw tables; every safety layer has its own test.
 
 ## Key facts about the data
-- clients: 400,162 · uplift_train: 200,039 · purchases: 45,786,568 · products: ~43k
+- clients: 400,162 · uplift_train: 200,039 · uplift_test: 200,123 · purchases: 45,786,568 · products: 43,038 (row counts verified on load 2026-12-11)
 - Treatment ratio ≈ 0.5 · response ratio ≈ 0.62
 - Competition metric: uplift@30%
 - `purchase_sum` repeats on every line of a transaction: aggregate with max, not sum
 - `first_redeem_date` null = never redeemed (feature, not missing)
-- Products columns (confirm on load): ________
-- Max `transaction_datetime` (as-of date): ________
-- Age cleaning rule: ________
+- Products columns: product_id, level_1 (3 values), level_2 (42), level_3 (201), level_4 (790), segment_id, brand_id, vendor_id, netto, is_own_trademark (0/1), is_alcohol (0/1). Category features use **level_2**.
+- `transaction_datetime` range: 2018-11-21 21:02 → **2019-03-18 23:40**. dbt var `as_of_date` = **2019-03-19**.
+- **`first_redeem_date` goes up to 2019-11-20 (after the as-of date).** Redemptions on/after the as-of date are treated as "not redeemed" to avoid post-campaign leakage.
+- Raw types: client_id/transaction_id/store_id/product_id VARCHAR; points and sums DOUBLE; first_issue/redeem_date TIMESTAMP; age BIGINT; treatment_flg/target BIGINT.
+- Age cleaning rule: raw age ranges -7491 → 1901; 0.44% outside [14, 100]. `age_clean` = age if 14 ≤ age ≤ 100 else NULL; `age_band` 'unknown' when NULL.
+- Gender: U 185,706 · F 147,649 · M 66,807.
 
 ## Decisions
 | Date | Decision | Why |

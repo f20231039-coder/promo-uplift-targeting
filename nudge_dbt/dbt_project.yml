@@ -11,7 +11,7 @@ clean-targets: ["target", "dbt_packages"]
 
 vars:
   split_seed: 42
-  as_of_date: "2099-01-01"   # set in Task 2: day after max transaction_datetime
+  as_of_date: "2019-03-19"   # day after max transaction_datetime (2019-03-18 23:40:03)
 
 models:
   nudge_dbt:
