@@ -21,4 +21,5 @@ def test_export_all_writes_parquet_and_csv(tmp_warehouse, tmp_path):
     for name in EXPORTS:
         csv = pd.read_csv(out / f"{name}.csv")
         assert len(csv) == (1 if name == "dim_customer" else 2)
-        assert len(con2.execute(f"select * from read_parquet('{(out / f'{name}.parquet').as_posix()}')").fetchall()) == len(csv)
+        parquet = (out / f"{name}.parquet").as_posix()
+        assert len(con2.execute(f"select * from read_parquet('{parquet}')").fetchall()) == len(csv)

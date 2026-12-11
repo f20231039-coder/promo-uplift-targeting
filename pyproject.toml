@@ -43,7 +43,7 @@ testpaths = ["tests"]
 markers = ["data: needs the real DuckDB warehouse built from X5 data"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 src = ["src", "tests"]
 
 [tool.ruff.lint]

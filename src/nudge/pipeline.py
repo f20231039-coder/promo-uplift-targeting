@@ -10,12 +10,12 @@ import sys
 import numpy as np
 import pandas as pd
 
-from nudge import experiment as ex
 from nudge import evaluate as ev
+from nudge import experiment as ex
 from nudge import uplift_models as um
-from nudge.segments import all_segment_lifts
 from nudge.config import load_config
 from nudge.db import connect, save_table
+from nudge.segments import all_segment_lifts
 
 
 def load_units(columns: str = "*") -> pd.DataFrame:
@@ -83,44 +83,92 @@ def _set_meta(**kv) -> None:
 
 
 def _tuning_grid(key: str) -> list[dict]:
+    """Candidate settings. Uplift signal is weak, so the grid leans to strong regularization."""
     if key == "forest":
-        return [{"max_depth": d} for d in (4, 6, 8)]
-    return [{"num_leaves": nl, "min_child_samples": m} for nl in (15, 31, 63) for m in (100, 200, 400)]
+        return [{"max_depth": 4, "min_child_samples": 1000, "forest_n_estimators": 100},
+                {"max_depth": 6, "min_child_samples": 1000, "forest_n_estimators": 100}]
+    reg = {"colsample_bytree": 0.6, "subsample": 0.8, "subsample_freq": 1}
+    return [
+        {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 200},
+        {**reg, "n_estimators": 400, "learning_rate": 0.02, "num_leaves": 15, "min_child_samples": 1000,
+         "reg_lambda": 5.0},
+        {**reg, "n_estimators": 600, "learning_rate": 0.02, "num_leaves": 7, "min_child_samples": 2000,
+         "colsample_bytree": 0.5, "reg_lambda": 10.0},
+    ]
+
+
+def _cv_folds(client_ids: pd.Series, k: int = 3) -> np.ndarray:
+    return pd.util.hash_pandas_object(client_ids, index=False).to_numpy() % k
+
+
+def _oof(key: str, params: dict, seed: int, X, t, y, fold) -> np.ndarray:
+    preds = np.zeros(len(y))
+    for k in np.unique(fold):
+        trn, val = fold != k, fold == k
+        m = um.build_models(params, seed)[key].fit(X[trn], t[trn], y[trn])
+        preds[val] = m.predict_uplift(X[val])
+    return preds
+
+
+def _cv_qini(preds, t, y, fold) -> float:
+    return float(np.mean([ev.qini_auc(y[fold == k], t[fold == k], preds[fold == k]) for k in np.unique(fold)]))
 
 
 def run_models() -> None:
+    """Tune by 3-fold CV on train+valid (test untouched), refit on train+valid, score test once.
+
+    Non-test rows get out-of-fold scores, so every later step that "chooses on valid" uses honest predictions.
+    """
     cfg = load_config()["models"]
-    seed, base = cfg["seed"], cfg["lgbm"]
+    seed = cfg["seed"]
     df = load_units()
     feats = um.feature_columns(df)
-    tr, va, te = (df.split == s for s in ("train", "valid", "test"))
+    dev, te = (df.split != "test").to_numpy(), (df.split == "test").to_numpy()
     X, t, y = df[feats], df.treatment_flg.to_numpy(int), df.target.to_numpy(int)
+    Xd, td, yd = X[dev].reset_index(drop=True), t[dev], y[dev]
+    fold = _cv_folds(df.client_id[dev])
 
     scores = df[["client_id", "split", "treatment_flg", "target"]].copy()
-    rows, tuned = [], {}
+    rows, tuned, cv_q = [], {}, {}
     for key in um.MODEL_KEYS:
-        best_q, best_params = -np.inf, None
-        for extra in _tuning_grid(key):
-            params = {**base, **extra}
-            m = um.build_models(params, seed)[key].fit(X[tr], t[tr], y[tr])
-            q = ev.qini_auc(y[va], t[va], m.predict_uplift(X[va]))
-            print(f"  {key} {extra} valid qini={q:.4f}", flush=True)
+        best_q, best_params, best_oof = -np.inf, None, None
+        for params in _tuning_grid(key):
+            oof = _oof(key, params, seed, Xd, td, yd, fold)
+            q = _cv_qini(oof, td, yd, fold)
+            print(f"  {key} {params} cv qini={q:.4f}", flush=True)
             if q > best_q:
-                best_q, best_params = q, params
-        tuned[key] = best_params
-        m = um.build_models(best_params, seed)[key].fit(X[tr], t[tr], y[tr])
+                best_q, best_params, best_oof = q, params, oof
+        tuned[key], cv_q[key] = best_params, best_q
+        m = um.build_models(best_params, seed)[key].fit(Xd, td, yd)
         um.save_model(m, f"uplift_{key}")
-        scores[f"uplift_{key}"] = m.predict_uplift(X)
+        col = np.zeros(len(df))
+        col[dev], col[te] = best_oof, m.predict_uplift(X[te])
+        scores[f"uplift_{key}"] = col
 
-    resp, ctrl = um.fit_response_models(X[tr], t[tr], y[tr], base, seed)
-    um.save_model(resp, "response"); um.save_model(ctrl, "control")
-    scores["p_response"] = resp.predict_proba(X)[:, 1]
-    scores["p_control"] = ctrl.predict_proba(X)[:, 1]
+    # Ensemble candidate: mean of the two best learners' predicted uplift (same units).
+    top2 = sorted(cv_q, key=cv_q.get, reverse=True)[:2]
+    scores["uplift_ensemble"] = scores[[f"uplift_{k}" for k in top2]].mean(axis=1)
+    tuned["ensemble"] = {"members": top2}
+    keys = [*um.MODEL_KEYS, "ensemble"]
+
+    base = _tuning_grid("s")[1]
+    p_resp, p_ctrl = np.zeros(len(df)), np.zeros(len(df))
+    dev_idx = np.flatnonzero(dev)
+    for k in np.unique(fold):
+        trn, val = fold != k, fold == k
+        r, c = um.fit_response_models(Xd[trn], td[trn], yd[trn], base, seed)
+        p_resp[dev_idx[val]] = r.predict_proba(Xd[val])[:, 1]
+        p_ctrl[dev_idx[val]] = c.predict_proba(Xd[val])[:, 1]
+    resp, ctrl = um.fit_response_models(Xd, td, yd, base, seed)
+    um.save_model(resp, "response")
+    um.save_model(ctrl, "control")
+    p_resp[te], p_ctrl[te] = resp.predict_proba(X[te])[:, 1], ctrl.predict_proba(X[te])[:, 1]
+    scores["p_response"], scores["p_control"] = p_resp, p_ctrl
 
     deciles, curves = [], []
-    for split, mask in (("valid", va), ("test", te)):
+    for split, mask in (("cv", dev), ("test", te)):
         ys, ts = y[mask], t[mask]
-        for key in [*um.MODEL_KEYS, "response"]:
+        for key in [*keys, "response"]:
             col = "p_response" if key == "response" else f"uplift_{key}"
             sc = scores.loc[mask, col].to_numpy()
             q = ev.qini_auc(ys, ts, sc)
@@ -133,9 +181,9 @@ def run_models() -> None:
         curves.append(ev.qini_curve_points(ys, ts, rnd).assign(model="random", split=split))
 
     mc = pd.DataFrame(rows)
-    uplift_only = mc[mc.model.isin(um.MODEL_KEYS)]
-    v = uplift_only[uplift_only.split == "valid"]
-    best = v.loc[v.qini_auc.idxmax(), "model"]
+    cvq = pd.Series(cv_q | {"ensemble": _cv_qini(scores.loc[dev, "uplift_ensemble"].to_numpy(), td, yd, fold)})
+    mc["cv_qini_fold_mean"] = mc.model.map(cvq)
+    best = cvq.idxmax()  # chosen on CV over train+valid, never on test
     mc["is_best"] = mc.model == best
     test = mc[mc.split == "test"].set_index("model")
     s_q = test.loc["s", "qini_auc"]
@@ -153,7 +201,7 @@ def run_models() -> None:
     save_table(mc, "model_comparison")
     save_table(pd.concat(deciles, ignore_index=True), "deciles")
     save_table(pd.concat(curves, ignore_index=True), "qini_curves")
-    save_table(pd.DataFrame([{"model": k, **v} for k, v in tuned.items()]).astype(str), "tuned_params")
+    save_table(pd.DataFrame({"model": list(tuned), "params": [str(v) for v in tuned.values()]}), "tuned_params")
     _set_meta(best_model=best, best_model_beats_random=best_beats, uplift_library="causalml")
     print(mc.round(4).to_string())
     print("best:", best, "beats random:", best_beats)

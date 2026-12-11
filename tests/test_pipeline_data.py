@@ -30,13 +30,14 @@ def test_segments_table():
 def test_models_tables():
     s = read_table("scores")
     assert len(s) == 200039
-    for c in ["uplift_s", "uplift_t", "uplift_ct", "uplift_x", "uplift_forest", "p_response", "p_control"]:
+    for c in ["uplift_s", "uplift_t", "uplift_ct", "uplift_x", "uplift_forest", "uplift_ensemble", "p_response",
+              "p_control"]:
         assert s[c].notna().all(), c
     mc = read_table("model_comparison")
     assert mc.is_best.sum() == 2  # the best model's valid and test rows
-    valid = mc[mc.split == "valid"]
-    best = valid[valid.is_best].iloc[0]
-    assert best.qini_auc == valid.qini_auc.max()  # chosen on valid, never on test
+    cv = mc[(mc.split == "cv") & (mc.model != "response")]
+    best = cv[cv.is_best].iloc[0]
+    assert best.cv_qini_fold_mean == cv.cv_qini_fold_mean.max()  # chosen on CV over train+valid, never on test
     assert set(read_table("deciles").model) >= {"s", "t", "ct", "x", "forest"}
     meta = read_table("run_meta").set_index("key").value
     assert meta["best_model"] == best.model
