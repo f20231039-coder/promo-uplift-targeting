@@ -1,0 +1,57 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: clients
+      - name: products
+      - name: purchases
+      - name: uplift_train
+
+models:
+  - name: stg_clients
+    description: One row per client. Typed dates, cleaned age, redeem flag as of the as-of date.
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+      - name: gender
+        tests:
+          - accepted_values: {arguments: {values: ["U", "F", "M"]}}
+      - name: age_band
+        tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["<25", "25-34", "35-44", "45-54", "55-64", "65+", "unknown"]}}
+      - name: has_redeemed
+        tests: [not_null]
+
+  - name: stg_products
+    description: One row per product with category levels and boolean flags.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: stg_purchases
+    description: One row per product line in a pre-campaign transaction.
+    columns:
+      - name: transaction_id
+        tests: [not_null]
+      - name: client_id
+        tests: [not_null]
+
+  - name: stg_uplift_train
+    description: Randomized experiment units with treatment flag and outcome.
+    columns:
+      - name: client_id
+        tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('stg_clients'), field: client_id}}
+      - name: treatment_flg
+        tests:
+          - not_null
+          - accepted_values: {arguments: {values: [0, 1], quote: false}}
+      - name: target
+        tests:
+          - not_null
+          - accepted_values: {arguments: {values: [0, 1], quote: false}}

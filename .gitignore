@@ -2,7 +2,7 @@ data/
 *.duckdb
 *.duckdb.wal
 .venv/
-models/
+/models/
 dashboard/data/
 nudge_dbt/target/
 nudge_dbt/logs/

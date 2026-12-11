@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: customer_features
+    description: >
+      One row per X5 client (400,162). Every feature is computed from pre-campaign purchases only,
+      relative to the as-of date 2019-03-19 (the day after the last purchase in the data). Money is in roubles (₽, original).
+    columns:
+      - name: client_id
+        description: Customer key (sensitive identifier).
+        tests: [unique, not_null]
+      - name: age_clean
+        description: Age in years if between 14 and 100, else NULL.
+      - name: age_band
+        description: Age group (<25, 25-34, 35-44, 45-54, 55-64, 65+, unknown).
+        tests: [not_null]
+      - name: gender
+        description: Gender code U (unknown), F, M.
+      - name: card_tenure_days
+        description: Days from loyalty-card issue to the as-of date.
+      - name: has_redeemed
+        description: True if the client redeemed loyalty points before the as-of date.
+      - name: days_issue_to_redeem
+        description: Days from card issue to first point redemption (NULL if not redeemed before as-of).
+      - name: has_purchases
+        description: True if the client has any pre-campaign transaction.
+      - name: days_since_last_txn
+        description: Recency, days from last transaction to the as-of date.
+      - name: txn_count
+        description: Number of pre-campaign transactions (receipts).
+      - name: txn_count_last_30d
+        description: Transactions in the 30 days before the as-of date.
+      - name: total_spend
+        description: Sum of receipt totals (purchase_sum), ₽ original.
+      - name: avg_basket
+        description: Average receipt total (purchase_sum), ₽ original.
+      - name: spend_trend
+        description: Spend in the last 30 days divided by spend in the 30 days before that (NULL if prior is 0).
+      - name: regular_points_received
+        description: Regular loyalty points earned.
+      - name: express_points_received
+        description: Express (promo) loyalty points earned.
+      - name: regular_points_spent
+        description: Regular loyalty points redeemed (positive number).
+      - name: express_points_spent
+        description: Express (promo) loyalty points redeemed (positive number).
+      - name: express_points_spent_share
+        description: Express points spent as a share of all points spent (NULL if none spent).
+      - name: uses_express_points
+        description: True if the client ever spent express (promo) points.
+      - name: n_unique_products
+        description: Distinct products bought.
+      - name: n_unique_stores
+        description: Distinct stores visited.
+      - name: own_brand_share
+        description: Share of line spend on X5 own-brand products.
+      - name: alcohol_share
+        description: Share of line spend on alcohol.
+      - name: top_category_share
+        description: Share of spend in the client's largest product category (level_2).
+      - name: category_entropy
+        description: Shannon entropy of spend across level_2 categories (higher = more varied basket).
+      - name: weekend_share
+        description: Share of transactions on Saturday or Sunday.
+      - name: evening_share
+        description: Share of transactions at or after 18:00.
+      - name: avg_days_between_txns
+        description: Average days between consecutive transactions (NULL with one transaction).
+      - name: avg_quantity_per_line
+        description: Average product quantity per receipt line.
+      - name: days_since_first_txn
+        description: Days from the first pre-campaign transaction to the as-of date.
+      - name: active_day_share
+        description: Share of days with a purchase since the first transaction.
+      - name: max_basket
+        description: Largest receipt total, ₽ original.
+      - name: std_basket
+        description: Standard deviation of receipt totals, ₽ original.
+      - name: avg_lines_per_txn
+        description: Average number of product lines per receipt.
+      - name: share_txn_regular_points_spent
+        description: Share of receipts where regular points were redeemed.
+      - name: share_txn_express_points_spent
+        description: Share of receipts where express (promo) points were redeemed.
+      - name: regular_points_per_txn
+        description: Regular points earned per receipt.
+      - name: days_since_first_redeem
+        description: Days from first point redemption to the as-of date (NULL if never redeemed before as-of).
+      - name: txn_count_last_7d
+        description: Transactions in the 7 days before the as-of date.
+      - name: spend_last_7d
+        description: Spend (receipt totals) in the 7 days before the as-of date, ₽ original.
+      - name: txn_count_last_14d
+        description: Transactions in the 14 days before the as-of date.
+      - name: spend_last_14d
+        description: Spend (receipt totals) in the 14 days before the as-of date, ₽ original.
+      - name: txn_count_last_60d
+        description: Transactions in the 60 days before the as-of date.
+      - name: spend_last_60d
+        description: Spend (receipt totals) in the 60 days before the as-of date, ₽ original.
+      - name: txn_count_last_90d
+        description: Transactions in the 90 days before the as-of date.
+      - name: spend_last_90d
+        description: Spend (receipt totals) in the 90 days before the as-of date, ₽ original.
+      - name: recency_bucket
+        description: Recency group by days since last transaction (0-2, 3-6, 7-13, 14+, none).
+        tests:
+          - accepted_values: {arguments: {values: ["0-2", "3-6", "7-13", "14+", "none"]}}
+      - name: frequency_bucket
+        description: Frequency group by transaction count (1-7, 8-15, 16-30, 31+, none).
+        tests:
+          - accepted_values: {arguments: {values: ["1-7", "8-15", "16-30", "31+", "none"]}}
+      - name: tenure_bucket
+        description: Card tenure group (<6m, 6-12m, 12-18m, 18m+).
+        tests:
+          - accepted_values: {arguments: {values: ["<6m", "6-12m", "12-18m", "18m+"]}}
+
+  - name: experiment_units
+    description: >
+      The 200,039 customers in X5's randomized advertising-SMS experiment, with treatment flag, outcome
+      and all customer_features columns, plus a fixed 60/20/20 train/valid/test split stratified by treatment × target.
+    columns:
+      - name: client_id
+        description: Customer key (sensitive identifier).
+        tests: [unique, not_null]
+      - name: treatment_flg
+        description: 1 if the client received the advertising SMS, 0 if control.
+        tests: [not_null]
+      - name: target
+        description: 1 if the client made a purchase after the communication period, else 0.
+        tests: [not_null]
+      - name: split
+        description: Model split (train 60%, valid 20%, test 20%), deterministic hash of client_id and seed.
+        tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["train", "valid", "test"]}}
