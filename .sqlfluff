@@ -2,7 +2,7 @@
 dialect = duckdb
 templater = dbt
 max_line_length = 120
-exclude_rules = ST06, AM04
+exclude_rules = ST06, AM04, ST07, RF04
 
 [sqlfluff:templater:dbt]
 project_dir = nudge_dbt

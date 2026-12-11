@@ -56,6 +56,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - Class transformation assumes ~50/50 treatment. Check it holds (it should).
 - Points **spent** are stored as negative numbers in purchases (6.2% of txns spend regular points, 1.1% express). Use abs() for spend features.
 - Every uplift_train client has pre-campaign purchases (0 without).
+- `transaction_id` repeats across clients (28 ids). Transaction key = (client_id, transaction_id): 8,045,229 transactions.
+- Split (dbt, hash seed 42): train 120,022 · valid 40,008 · test 40,009; conversion 0.6199 and treatment share 0.4998 in every split.
+- customer_features means: total_spend ₽8,607 · avg_basket ₽496 · 18% ever spent express points · own-brand share 10%.
 - DuckDB ≥1.4: `con.sql(...)` relations have no fetchone(); use `con.execute(...)`.
 - dbt: if tests silently vanish after a failed run, `dbt parse --no-partial-parse`.
 - (add as you discover)
