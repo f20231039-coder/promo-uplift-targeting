@@ -1,0 +1,77 @@
+# MEMORY: Who Needs the Nudge?
+
+> Read this at the start of every work session (you or an AI coding assistant).
+> Update **Status** and **Log** at the end of every session. Record every non-obvious decision under **Decisions**.
+
+## One-line summary
+Analyze X5's real randomized promo-SMS experiment, validate it, find which customers the promo actually persuades with uplift models, and recommend a budget-constrained targeting policy via a BI dashboard and decision memo.
+
+## Non-negotiable rules
+1. **Real data only.** Treatment, outcome and purchases come from X5 RetailHero. No simulated customers or campaigns.
+2. **SQL-first.** Feature engineering lives in dbt models, not pandas. Python is for stats and models only.
+3. **Experiment readout before ML.** Validate SRM and balance, then estimate ATE, before any uplift model.
+4. **Assumptions are labeled.** SMS cost and margin are parameters with sensitivity analysis, never presented as data.
+5. **Honest framing.** Treatment is an advertising SMS (not a discount of known value). Currency is roubles, 2019; show as "₽ (original)" or index.
+6. **Never evaluate on `uplift_test`** (no labels). Use the stratified test split of `uplift_train`.
+7. **Text-to-SQL agent (add-on) is read-only and marts-only.** Never expose raw tables; every safety layer has its own test.
+
+## Key facts about the data
+- clients: 400,162 · uplift_train: 200,039 · purchases: 45,786,568 · products: ~43k
+- Treatment ratio ≈ 0.5 · response ratio ≈ 0.62
+- Competition metric: uplift@30%
+- `purchase_sum` repeats on every line of a transaction: aggregate with max, not sum
+- `first_redeem_date` null = never redeemed (feature, not missing)
+- Products columns (confirm on load): ________
+- Max `transaction_datetime` (as-of date): ________
+- Age cleaning rule: ________
+
+## Decisions
+| Date | Decision | Why |
+|---|---|---|
+| (setup) | dbt-duckdb for all features | Shows analytics engineering; differs from Project 1 |
+| (setup) | 60/20/20 split stratified on treatment × target, fixed seed | Honest final evaluation |
+| (setup) | Profit uses observed uplift per decile on test split | Avoids trusting model predictions blindly |
+| (setup) | Power BI primary, Tableau Public fallback | Power BI Desktop is Windows-only |
+| 2026-11-18 | Add Text-to-SQL agent with guardrails as a Should add-on (Week 6) | Adds LLM + LangGraph + safety skills to the SQL project; dbt docs give clean schema context |
+| 2026-11-18 | All apps run on Node.js 26 LTS (Next.js + TypeScript), not Streamlit; Power BI/Tableau stays as the BI deliverable; Python stays for data, models and agents | Author's choice; production-style web stack; Python writes outputs or serves APIs that the Next.js app uses |
+| | | |
+
+## Conventions
+- SQL: lowercase keywords, CTE-per-step, sqlfluff-clean; model prefixes `stg_`, `int_`, marts unprefixed.
+- Python: functions in `src/nudge/`, notebooks only call them.
+- Colors: treatment teal · control grey · persuadables green · sleeping dogs red.
+- Score columns: `uplift_s`, `uplift_t`, `uplift_ct`, `uplift_x`, `uplift_forest`.
+
+- Frontend: `web/` = Next.js (App Router, TypeScript) on Node.js 26 LTS; pin with `.nvmrc` (`26`) and `"engines": {"node": ">=26"}`; pnpm; Tailwind + shadcn/ui; Recharts for charts.
+
+## Gotchas / things learned
+- Small average uplift means wide CIs. Don't over-claim segment differences; correct for multiple comparisons.
+- Class transformation assumes ~50/50 treatment. Check it holds (it should).
+- (add as you discover)
+
+## Status
+- Current week: 0
+- Last completed task: docs written
+- Next task: repo setup + dbt init
+- Blockers: none
+
+## Results (fill with real numbers)
+| Metric | Value |
+|---|---|
+| SRM p-value | |
+| ATE (pp, 95% CI) | |
+| CUPED variance reduction | |
+| Best model / Qini AUC | |
+| Uplift@30% (model vs random) | |
+| Recommended targeting share | |
+| Profit vs send-to-all (at default assumptions) | |
+| Text-to-SQL execution accuracy / unsafe blocked / false blocks | |
+
+## Resume bullet template
+> **Who Needs the Nudge? Promo Uplift Targeting** | SQL, dbt, DuckDB, Python, CausalML, Power BI
+> Analyzed a real 200k-customer randomized promo campaign (X5 Retail); built dbt feature models over 45.8M transactions, validated the experiment (SRM, CUPED: __% variance reduction) and trained uplift models that capture __% of incremental purchases in the top 30% of customers, delivering __× the profit of blanket sending.
+
+## Log
+| Date | What was done | Next |
+|---|---|---|
+| 2026-10-31 | Project docs created | Week 0 setup |
