@@ -15,6 +15,7 @@ def connect(read_only: bool = False) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(str(path), read_only=read_only)
     con.execute(f"set memory_limit = '{cfg['duckdb']['memory_limit']}'")
     con.execute(f"set threads = {int(cfg['duckdb']['threads'])}")
+    con.execute("set enable_progress_bar = false")
     return con
 
 
