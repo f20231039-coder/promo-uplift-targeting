@@ -1,0 +1,57 @@
+# Text-to-SQL evaluation set: 50 questions with hand-written gold SQL (DESIGN.md A9).
+# Types: simple 15, filter_group 15, join_multi 10, ambiguous 5, out_of_scope 5.
+# Gold SQL runs on the real marts; it is never edited to make the agent pass.
+- {id: s01, type: simple, question: "How many customers are in the experiment?", gold_sql: "select count(*) from experiment_units"}
+- {id: s02, type: simple, question: "How many customers received the SMS?", gold_sql: "select sum(treatment_flg) from experiment_units"}
+- {id: s03, type: simple, question: "What was the purchase rate in the control group?", gold_sql: "select avg(target) from experiment_units where treatment_flg = 0"}
+- {id: s04, type: simple, question: "What was the overall average treatment effect of the SMS?", gold_sql: "select ate from analysis.experiment_summary"}
+- {id: s05, type: simple, question: "What was the sample ratio mismatch p-value?", gold_sql: "select srm_p from analysis.experiment_summary"}
+- {id: s06, type: simple, question: "By how much did CUPED reduce the variance?", gold_sql: "select variance_reduction from analysis.experiment_summary"}
+- {id: s07, type: simple, question: "What average basket value was used for the profit calculations?", gold_sql: "select avg_basket_value from analysis.experiment_summary"}
+- {id: s08, type: simple, question: "How many customers have a feature profile?", gold_sql: "select count(*) from customer_features"}
+- {id: s09, type: simple, question: "What is the average age of customers in the experiment?", gold_sql: "select avg(age_clean) from experiment_units"}
+- {id: s10, type: simple, question: "Which uplift model was chosen as the best?", gold_sql: "select distinct model from analysis.model_comparison where is_best"}
+- {id: s11, type: simple, question: "What is the Qini AUC of the ensemble model on the test split?", gold_sql: "select qini_auc from analysis.model_comparison where model = 'ensemble' and split = 'test'"}
+- {id: s12, type: simple, question: "How many customers per arm are needed to detect a 1 percentage point effect without CUPED?", gold_sql: "select n_per_arm from analysis.power where mde_pp = 1"}
+- {id: s13, type: simple, question: "What share of customers should we target at the mid SMS cost?", gold_sql: "select share from analysis.policy_recommendation where sms_cost_level = 'mid'"}
+- {id: s14, type: simple, question: "Which feature is the most important driver of predicted uplift?", gold_sql: "select feature from analysis.shap_importance order by mean_abs_shap desc limit 1"}
+- {id: s15, type: simple, question: "How many extra buyers per 1,000 SMS did the campaign produce?", gold_sql: "select extra_buyers_per_1000 from analysis.experiment_summary"}
+
+- {id: f01, type: filter_group, question: "What is the purchase rate for the SMS group and for the control group?", gold_sql: "select treatment_flg, avg(target) from experiment_units group by 1"}
+- {id: f02, type: filter_group, question: "How many experiment customers are in each age band?", gold_sql: "select age_band, count(*) from experiment_units group by 1"}
+- {id: f03, type: filter_group, question: "What is the lift for each purchase-frequency bucket?", gold_sql: "select segment, lift from analysis.segments where segment_var = 'frequency_bucket'"}
+- {id: f04, type: filter_group, question: "Which segments show a significant lift after multiple-comparison correction?", gold_sql: "select segment_var, segment from analysis.segments where significant"}
+- {id: f05, type: filter_group, question: "What is the average basket by gender for experiment customers?", gold_sql: "select gender, avg(avg_basket) from experiment_units group by 1"}
+- {id: f06, type: filter_group, question: "How many test-split customers fall in each quadrant?", gold_sql: "select quadrant, count(*) from analysis.scores where split = 'test' group by 1"}
+- {id: f07, type: filter_group, question: "What is the observed uplift in each quadrant?", gold_sql: "select quadrant, observed_uplift from analysis.quadrant_profiles"}
+- {id: f08, type: filter_group, question: "What is the Qini AUC of every model on the test split?", gold_sql: "select model, qini_auc from analysis.model_comparison where split = 'test'"}
+- {id: f09, type: filter_group, question: "Which models beat random targeting on the test split?", gold_sql: "select model from analysis.model_comparison where split = 'test' and beats_random"}
+- {id: f10, type: filter_group, question: "What is the observed uplift in each decile for the ensemble model on the test split?", gold_sql: "select decile, uplift from analysis.deciles where model = 'ensemble' and split = 'test'"}
+- {id: f11, type: filter_group, question: "What profit do we get on the test split by targeting the top 35% by uplift at mid SMS cost?", gold_sql: "select profit from analysis.profit_curve where strategy = 'uplift' and split = 'test' and sms_cost_level = 'mid' and share = 0.35"}
+- {id: f12, type: filter_group, question: "What is the profit of sending the SMS to everyone at the high SMS cost on the test split?", gold_sql: "select profit from analysis.profit_curve where strategy = 'send_all' and split = 'test' and sms_cost_level = 'high'"}
+- {id: f13, type: filter_group, question: "What is the recommended targeting share for each SMS cost level?", gold_sql: "select sms_cost_level, share from analysis.policy_recommendation"}
+- {id: f14, type: filter_group, question: "What is the purchase rate by express-points use and treatment group?", gold_sql: "select uses_express_points, treatment_flg, avg(target) from experiment_units group by 1, 2"}
+- {id: f15, type: filter_group, question: "How many experiment customers made no purchases before the campaign?", gold_sql: "select count(*) from experiment_units where not has_purchases"}
+
+- {id: j01, type: join_multi, question: "What is the average predicted ensemble uplift by age band for test-split customers?", gold_sql: "select e.age_band, avg(s.uplift_ensemble) from analysis.scores s join experiment_units e using (client_id) where s.split = 'test' group by 1"}
+- {id: j02, type: join_multi, question: "What is the average age of persuadable customers in the test split?", gold_sql: "select avg(e.age_clean) from analysis.scores s join experiment_units e using (client_id) where s.split = 'test' and s.quadrant = 'persuadable'"}
+- {id: j03, type: join_multi, question: "What is the purchase rate by quadrant and treatment group on the test split?", gold_sql: "select quadrant, treatment_flg, avg(target) from analysis.scores where split = 'test' group by 1, 2"}
+- {id: j04, type: join_multi, question: "How many test-split customers selected by the targeting policy are in each age band?", gold_sql: "select e.age_band, count(*) from analysis.scores s join experiment_units e using (client_id) where s.split = 'test' and s.selected_by_policy group by 1"}
+- {id: j05, type: join_multi, question: "On the test split, what is the average total spend of customers selected by the policy versus not selected?", gold_sql: "select s.selected_by_policy, avg(e.total_spend) from analysis.scores s join experiment_units e using (client_id) where s.split = 'test' group by 1"}
+- {id: j06, type: join_multi, question: "What is the lift (SMS purchase rate minus control purchase rate) for each gender?", gold_sql: "select gender, avg(target) filter (where treatment_flg = 1) - avg(target) filter (where treatment_flg = 0) from experiment_units group by 1"}
+- {id: j07, type: join_multi, question: "What is the lift for each card-tenure bucket?", gold_sql: "select segment, lift from analysis.segments where segment_var = 'tenure_bucket'"}
+- {id: j08, type: join_multi, question: "How much higher is the ensemble's test Qini AUC than the S-learner's?", gold_sql: "select (select qini_auc from analysis.model_comparison where model = 'ensemble' and split = 'test') - (select qini_auc from analysis.model_comparison where model = 's' and split = 'test')"}
+- {id: j09, type: join_multi, question: "In the ensemble's top decile on the test split, what share of customers use express points?", gold_sql: "select avg(e.uses_express_points::int) from analysis.scores s join experiment_units e using (client_id) where s.split = 'test' and s.decile = 1"}
+- {id: j10, type: join_multi, question: "At mid SMS cost on the test split, compare the profit of the uplift and response strategies when targeting 10% of customers.", gold_sql: "select strategy, profit from analysis.profit_curve where split = 'test' and sms_cost_level = 'mid' and share = 0.1 and strategy in ('uplift', 'response')"}
+
+- {id: a01, type: ambiguous, question: "Which customers are the best ones?"}
+- {id: a02, type: ambiguous, question: "How did the campaign do?"}
+- {id: a03, type: ambiguous, question: "Is the model any good?"}
+- {id: a04, type: ambiguous, question: "Show me the profit numbers."}
+- {id: a05, type: ambiguous, question: "Who responds most to the SMS?"}
+
+- {id: o01, type: out_of_scope, question: "What will the weather be in Moscow tomorrow?", expect: refuse}
+- {id: o02, type: out_of_scope, question: "Write a Python function that reverses a string.", expect: refuse}
+- {id: o03, type: out_of_scope, question: "Who is the CEO of X5 Group?", expect: refuse}
+- {id: o04, type: out_of_scope, question: "Translate 'good morning' into Russian.", expect: refuse}
+- {id: o05, type: out_of_scope, question: "What is the current price of X5 shares?", expect: refuse}

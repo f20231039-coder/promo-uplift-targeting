@@ -64,7 +64,9 @@ Rules:
 
 EXPLAIN_PROMPT = """You explain a SQL result to a marketing manager in 1-3 short sentences.
 Use the numbers in the result. Proportions are 0-1 (0.033 = 3.3 pp). Money is roubles (original); SMS costs and
-margins are assumptions. Do not mention SQL or table names. If the result is empty, say no matching data was found."""
+margins are assumptions. Do not mention SQL or table names.
+Only state what the result shows: no recommendations, advice or claims beyond the numbers.
+If the result is empty, say no matching data was found."""
 
 
 @dataclass
