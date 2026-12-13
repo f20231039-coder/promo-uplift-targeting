@@ -4,7 +4,7 @@ Provider is chosen by NUDGE_LLM_PROVIDER, or automatically: gemini if GEMINI_API
   gemini            - Google Gemini free-tier API via its OpenAI-compatible endpoint (GEMINI_API_KEY, NUDGE_LLM_MODEL)
   ollama            - local model, nothing leaves the machine (NUDGE_LLM_MODEL, default DEFAULT_OLLAMA_MODEL)
   bedrock           - Amazon Bedrock API key via its OpenAI-compatible (Mantle) endpoint
-                      (AWS_BEARER_TOKEN_BEDROCK, AWS_REGION default us-east-1, model default Claude Haiku 4.5).
+                      (AWS_BEARER_TOKEN_BEDROCK, AWS_REGION default us-east-1, model default Qwen3-Coder-480B).
                       PAID per token (billed to the AWS account / its credits) - optional, for comparison only.
   openai_compatible - any other OpenAI-style endpoint (NUDGE_LLM_BASE_URL, NUDGE_LLM_API_KEY, NUDGE_LLM_MODEL)
 Keys may live in a git-ignored `.env` file at the repo root (KEY=value lines). Real environment variables win.
@@ -20,7 +20,7 @@ from nudge.config import repo_path
 
 DEFAULT_OLLAMA_MODEL = "qwen3.5:9b"
 DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"  # fast on the free tier (Dec 2026); override with NUDGE_LLM_MODEL
-DEFAULT_BEDROCK_MODEL = "anthropic.claude-haiku-4-5"
+DEFAULT_BEDROCK_MODEL = "qwen.qwen3-coder-480b-a35b-instruct"  # Claude needs Anthropic access on the account
 BEDROCK_BASE_URL = "https://bedrock-mantle.{region}.api.aws/v1"  # Bedrock's OpenAI-compatible endpoint
 DEFAULT_BEDROCK_REGION = "us-east-1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
