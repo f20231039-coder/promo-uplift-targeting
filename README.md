@@ -17,20 +17,47 @@
 A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection, SQL parser check (SELECT only), table allowlist, automatic row limit and timeout, sensitive-column masking, bounded self-correction and injection tests. Measured on 50 hand-written questions with known answers.
 
 ## Results
-_To be filled with real numbers once the analysis is done. Template:_
-- Overall campaign lift: **+X pp** conversion (95% CI [a, b]); experiment passed SRM and balance checks.
-- CUPED reduced variance by **Y%**, so future tests need **Z%** fewer users.
-- Targeting the top **30%** by predicted uplift captures **W%** of total incremental purchases.
-- At equal budget, uplift targeting yields **N×** the incremental profit of blanket sending (under stated cost assumptions).
-- Text-to-SQL agent: **A%** execution accuracy on 50 test questions; **B/B** unsafe queries blocked; **C** false blocks.
+All numbers come from the pipeline (`analysis.*` tables). Model and targeting choices were made by cross-validation on
+train+valid; **test numbers were computed once on 40,009 held-out customers.** Money is ₽ (original, 2019).
+SMS cost and margin are **assumptions**.
+
+- **The campaign worked, and the test was valid:** **+3.32 pp** purchase rate (95% CI 2.90–3.75; 63.7% vs 60.3%),
+  about 33 extra buyers per 1,000 SMS. SRM p = 0.86; all 15 pre-campaign features balanced (|SMD| < 0.01).
+- **CUPED** with pre-period visits and basket size cut outcome variance by **13.7%**, so future tests need **~14% fewer customers**.
+- **The effect is uneven:** +6.3 pp for promo-points users, +5.9 pp for customers aged 65+, but only +1.3 pp for the most frequent shoppers
+  (Benjamini–Hochberg-corrected segment CIs).
+- **Uplift models find the persuadable customers:** the top **10%** by predicted uplift showed **+10.4 pp** (predicted 9.1 pp),
+  and the top **30%** captured **~50%** of all incremental purchases. All five learners (S, T, X, class transformation, uplift forest)
+  beat random and statistically tie; the classic "likely buyer" model does **not** find persuadables.
+- **Targeting pays:** at a break-even SMS cost (₽2.84, assumption), sending to the top **35%** earns **+₽42.6k per 100k customers**,
+  while sending to everyone only breaks even and targeting "likely buyers" loses ₽20k. At ₽5.68 per SMS, top-10% targeting earns
+  +₽32k vs a −₽284k loss for blanket sending.
+- **No evidence the SMS puts anyone off:** even the model's predicted "sleeping dogs" bought more when messaged.
+- **Next test:** policy-top-35% vs random-35% vs no SMS needs ~129k customers per arm with CUPED
+  ([plan](reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
+- Text-to-SQL agent (add-on): _in progress_.
+
+Read the one-page **[decision memo](reports/decision_memo.md)** ([PDF](reports/decision_memo.pdf)),
+the notebooks ([EDA](notebooks/01_eda.ipynb) · [readout](notebooks/02_experiment_readout.ipynb) ·
+[uplift & policy](notebooks/03_uplift_and_policy.ipynb)) and the [dashboard build guide](dashboard/BUILD_GUIDE.md).
+
+![dbt lineage](docs/lineage.png)
+
+### Caveats
+- The treatment is an **advertising SMS, not a discount of known value**; findings are about *who to message*.
+- Money is roubles from 2018–2019, shown as ₽ (original). Nothing is converted or presented as Indian data.
+- SMS cost and margin are not in the data; they are parameters with a sensitivity grid (`configs/config.yaml`).
+- The outcome is binary (bought or not); profit uses the average pre-campaign receipt (₽427).
+- Results generalize as a **method**; exact effect sizes are specific to X5's 2019 customers.
 
 ## Run it
 ```bash
 make setup     # env + deps
 make data      # download X5 RetailHero
 make build     # dbt models in DuckDB (SQL feature engineering)
-make analyze   # experiment analysis + uplift models + targeting policy
+make analyze   # readout, segments, uplift models (~30 min), evaluation (~60 min of bootstraps), policy, power
 make export    # dashboard tables for Power BI / Tableau
+make test      # unit tests + dbt tests (data tests: uv run pytest -m data)
 make ask       # (add-on) Text-to-SQL agent UI
 make sqleval   # (add-on) Text-to-SQL accuracy + safety evaluation
 ```
@@ -42,4 +69,4 @@ SQL (DuckDB + dbt) · Python 3.11 · scipy / statsmodels · scikit-uplift · Cau
 [PRD](PRD.md) · [Data](DATA.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tasks](TASKS.md) · [Memory](MEMORY.md)
 
 ## Data credit
-X5 Retail Group, RetailHero Uplift Modeling competition (ods.ai, 2019). Accessed via the scikit-uplift library / Hugging Face mirror.
+X5 Retail Group, RetailHero Uplift Modeling competition (ods.ai, 2019). Downloaded from the Hugging Face mirror `pytorch-lifestream/retailhero-uplift`.

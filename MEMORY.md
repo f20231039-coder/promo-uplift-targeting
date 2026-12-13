@@ -73,9 +73,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - (add as you discover)
 
 ## Status
-- Current stage: **5** (Stage 4 done 2026-12-13: policy, power, next_experiment_plan.md, notebook 03; next Task 16 exports)
+- Current stage: **6** (Stages 4–5 done 2026-12-13: power, experiment plan, notebook 03, exports, BUILD_GUIDE numbers, decision memo + PDF, README Results, lineage, CI). Stage 6 waits on install approval (Node 26 + pnpm, Ollama).
 - Branch: `build/whole-project` (merge base `61c9dad` on `main`). Not pushed; no remote yet.
-- Last completed: Tasks 1–13 done (Task 12 = CV-tuned models + revised "beats random" rule); power.py, explain.py, export.py, dashboard/BUILD_GUIDE.md written early.
+- Last completed: Tasks 1–17. Power BI .pbix itself is the user's to build from `dashboard/BUILD_GUIDE.md` (exports in `dashboard/data/`, 14 tables).
 - Next task: see **Handover** below.
 - Blockers: none. Waiting on user later for: Power BI build, Node 26 + pnpm install, Ollama install, GitHub remote/push.
 
@@ -85,12 +85,12 @@ Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-t
 User rules: stop only on surprises (adaptation rules), **improve weak results before the next stage**, ₹0 setup (free tools only).
 
 1. ~~Check the evaluate step~~ **Done 2026-12-11 (took ~65 min).** `analysis.model_comparison` is final: best = `ensemble` (S+X), test Qini 0.0093 [0.0026, 0.0158], diff vs S [−0.0032, +0.0028] → `best_model_beats_random = True`. All 5 learners + ensemble pass the revised rule; the response ("likely buyer") model fails (worse than S, CI includes 0). Data tests for readout/segments/models pass.
-2. **Run Task 14:** `uv run python -W ignore -m nudge.pipeline policy` (code in `run_policy`, uncommitted test `test_policy_tables` already added). It writes SMS cost defaults into `configs/config.yaml` once (mid = ATE × avg basket × 20% margin = break-even; low ½, high 2×) — record them in Decisions. Check the result is good (profit curve beats send-all/random at mid cost); if not, improve before Stage 5. Then `pytest tests/test_pipeline_data.py`, fill Results rows, commit "feat: targeting policy, sensitivity, quadrants, SHAP".
-3. **Task 15:** add `run_power` (MDE 0.5/1/2/3 pp at observed control conversion 0.6033, with/without CUPED VR 0.137) → `analysis.power`; write `reports/next_experiment_plan.md`; notebook 03; commit.
-4. **Tasks 16–17:** run `python -m nudge.export`; fill `{…}` placeholders in `dashboard/BUILD_GUIDE.md` with real numbers; memo + PDF; README Results; dbt docs lineage screenshot; `.github/workflows/ci.yml`; drop the unusable `pyarrow` dependency from pyproject (needs numpy≥2; exports use DuckDB COPY).
+2. ~~Task 14~~ done (commit 9c31f09). Was: `uv run python -W ignore -m nudge.pipeline policy` (code in `run_policy`, uncommitted test `test_policy_tables` already added). It writes SMS cost defaults into `configs/config.yaml` once (mid = ATE × avg basket × 20% margin = break-even; low ½, high 2×) — record them in Decisions. Check the result is good (profit curve beats send-all/random at mid cost); if not, improve before Stage 5. Then `pytest tests/test_pipeline_data.py`, fill Results rows, commit "feat: targeting policy, sensitivity, quadrants, SHAP".
+3. ~~Task 15~~ done (e0e3687). Was: add `run_power` (MDE 0.5/1/2/3 pp at observed control conversion 0.6033, with/without CUPED VR 0.137) → `analysis.power`; write `reports/next_experiment_plan.md`; notebook 03; commit.
+4. ~~Tasks 16–17~~ done 2026-12-13. Was: run `python -m nudge.export`; fill `{…}` placeholders in `dashboard/BUILD_GUIDE.md` with real numbers; memo + PDF; README Results; dbt docs lineage screenshot; `.github/workflows/ci.yml`; drop the unusable `pyarrow` dependency from pyproject (needs numpy≥2; exports use DuckDB COPY).
 5. **Stage 6 (Tasks 18–22)** Text-to-SQL add-on, then **final whole-branch review** (superpowers:executing-plans "Final Review").
 
-Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed: `/models/`); always `read_text/write_text(encoding="utf-8")` on Windows (a cp1252 write once truncated `_marts.yml`); DuckDB ≥1.4 has no `Relation.fetchone()`; `transaction_id` is only unique per client; points spent are negative; `first_redeem_date` runs past the as-of date. A full model retrain (`pipeline models`) takes ~30 min; `evaluate` ~10–15 min.
+Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed: `/models/`); always `read_text/write_text(encoding="utf-8")` on Windows (a cp1252 write once truncated `_marts.yml`); DuckDB ≥1.4 has no `Relation.fetchone()`; `transaction_id` is only unique per client; points spent are negative; `first_redeem_date` runs past the as-of date. A full model retrain (`pipeline models`) takes ~30 min; `evaluate` ~65 min (bootstraps). PDF: `uv run python reports/build/render_pdf.py reports/decision_memo.md` (headless Edge, own temp profile). Lineage: `uv run python docs/build/lineage.py` after `dbt docs generate`. Ruff/CI scope is `src tests` only.
 
 ## Results (fill with real numbers)
 | Metric | Value |
@@ -106,7 +106,7 @@ Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed
 
 ## Resume bullet template
 > **Who Needs the Nudge? Promo Uplift Targeting** | SQL, dbt, DuckDB, Python, CausalML, Power BI
-> Analyzed a real 200k-customer randomized promo campaign (X5 Retail); built dbt feature models over 45.8M transactions, validated the experiment (SRM, CUPED: __% variance reduction) and trained uplift models that capture __% of incremental purchases in the top 30% of customers, delivering __× the profit of blanket sending.
+> Analyzed a real 200k-customer randomized promo campaign (X5 Retail); built dbt feature models over 45.8M transactions, validated the experiment (SRM, CUPED: 13.7% variance reduction) and trained uplift models whose top 30% of customers captured ~50% of incremental purchases (top 10%: +10.4 pp vs +3.3 pp average), turning a break-even blanket SMS into +₽42.6k per 100k customers (assumed costs).
 
 ## Log
 | Date | What was done | Next |

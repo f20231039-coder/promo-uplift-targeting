@@ -1,0 +1,36 @@
+name: ci
+
+# Free GitHub-hosted runner; no secrets and no X5 data needed.
+# Data-dependent tests (pytest -m data) and dbt build/test run locally against data/warehouse.duckdb.
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: |
+          uv python install 3.11
+          uv sync --frozen
+          mkdir -p data/raw
+
+      - name: Ruff
+        run: uv run ruff check src tests
+
+      - name: dbt parse
+        run: uv run dbt parse --no-partial-parse --project-dir nudge_dbt --profiles-dir nudge_dbt
+
+      - name: sqlfluff
+        run: uv run sqlfluff lint nudge_dbt/models
+
+      - name: Unit tests
+        run: uv run pytest -q -m "not data"

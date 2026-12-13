@@ -33,9 +33,9 @@ txn_agg as (
         avg(case when regular_points_spent > 0 then 1.0 else 0.0 end) as share_txn_regular_points_spent,
         avg(case when express_points_spent > 0 then 1.0 else 0.0 end) as share_txn_express_points_spent,
         {% for d in [7, 14, 60, 90] %}
-        count(*) filter (where txn_date >= {{ as_of }} - interval {{ d }} day) as txn_count_last_{{ d }}d,
-        coalesce(sum(purchase_sum) filter (where txn_date >= {{ as_of }} - interval {{ d }} day), 0)
-            as spend_last_{{ d }}d,
+            count(*) filter (where txn_date >= {{ as_of }} - interval {{ d }} day) as txn_count_last_{{ d }}d,
+            coalesce(sum(purchase_sum) filter (where txn_date >= {{ as_of }} - interval {{ d }} day), 0)
+                as spend_last_{{ d }}d,
         {% endfor %}
         sum(own_brand_spend) as own_brand_spend,
         sum(alcohol_spend) as alcohol_spend,
@@ -106,8 +106,8 @@ joined as (
         {{ safe_divide('t.regular_points_received', 't.txn_count') }} as regular_points_per_txn,
         date_diff('day', c.first_redeem_date, {{ as_of }}) as days_since_first_redeem,
         {% for d in [7, 14, 60, 90] %}
-        coalesce(t.txn_count_last_{{ d }}d, 0) as txn_count_last_{{ d }}d,
-        coalesce(t.spend_last_{{ d }}d, 0) as spend_last_{{ d }}d,
+            coalesce(t.txn_count_last_{{ d }}d, 0) as txn_count_last_{{ d }}d,
+            coalesce(t.spend_last_{{ d }}d, 0) as spend_last_{{ d }}d,
         {% endfor %}
         coalesce(t.n_unique_stores, 0) as n_unique_stores,
         {{ safe_divide('t.own_brand_spend', 't.line_spend') }} as own_brand_share,
