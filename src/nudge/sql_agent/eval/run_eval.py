@@ -188,7 +188,8 @@ def write_report(result: dict, out: Path) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     result = run(rpm=float(os.environ.get("NUDGE_EVAL_RPM", "15")))
-    out = repo_path(f"reports/sqlagent_eval_{result['summary']['provider']}.md")
+    tag = os.environ.get("NUDGE_EVAL_TAG", "").strip()  # e.g. "kimi" to keep several runs of one provider
+    out = repo_path(f"reports/sqlagent_eval_{result['summary']['provider']}{'_' + tag if tag else ''}.md")
     write_report(result, out)
     print(json.dumps(result["summary"], indent=2, ensure_ascii=False))
 
