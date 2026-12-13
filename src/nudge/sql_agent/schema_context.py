@@ -64,5 +64,6 @@ def schema_prompt(allowlist: dict[str, set[str]], marts_yml: Path | None = None)
             for col in sorted(allowlist[name]):
                 desc = docs.get(col, "")
                 lines.append(f"  - {col}" + (f": {desc}" if desc else ""))
-    lines.append(f"Sensitive columns (never list individual values; aggregates are fine): {', '.join(sorted(SENSITIVE_COLUMNS))}")
+    sensitive = ", ".join(sorted(SENSITIVE_COLUMNS))
+    lines.append(f"Sensitive columns (never list individual values; aggregates are fine): {sensitive}")
     return "\n".join(lines)
