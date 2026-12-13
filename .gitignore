@@ -16,3 +16,8 @@ __pycache__/
 .ipynb_checkpoints/
 .superpowers/
 .user.yml
+
+# secrets (LLM API keys)
+.env
+.env.*
+!.env.example
