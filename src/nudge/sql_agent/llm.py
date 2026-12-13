@@ -3,7 +3,8 @@
 Provider is chosen by NUDGE_LLM_PROVIDER, or automatically: gemini if GEMINI_API_KEY is set, else local ollama.
   gemini            - Google Gemini free-tier API via its OpenAI-compatible endpoint (GEMINI_API_KEY, NUDGE_LLM_MODEL)
   ollama            - local model, nothing leaves the machine (NUDGE_LLM_MODEL, default DEFAULT_OLLAMA_MODEL)
-  bedrock           - Amazon Bedrock with a Bedrock API key (AWS_BEARER_TOKEN_BEDROCK, AWS_REGION, NUDGE_LLM_MODEL).
+  bedrock           - Amazon Bedrock API key via its OpenAI-compatible (Mantle) endpoint
+                      (AWS_BEARER_TOKEN_BEDROCK, AWS_REGION default us-east-1, model default Claude Haiku 4.5).
                       PAID per token (billed to the AWS account / its credits) - optional, for comparison only.
   openai_compatible - any other OpenAI-style endpoint (NUDGE_LLM_BASE_URL, NUDGE_LLM_API_KEY, NUDGE_LLM_MODEL)
 Keys may live in a git-ignored `.env` file at the repo root (KEY=value lines). Real environment variables win.
@@ -19,7 +20,8 @@ from nudge.config import repo_path
 
 DEFAULT_OLLAMA_MODEL = "qwen3.5:9b"
 DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"  # fast on the free tier (Dec 2026); override with NUDGE_LLM_MODEL
-DEFAULT_BEDROCK_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"  # cross-region inference profile id
+DEFAULT_BEDROCK_MODEL = "anthropic.claude-haiku-4-5"
+BEDROCK_BASE_URL = "https://bedrock-mantle.{region}.api.aws/v1"  # Bedrock's OpenAI-compatible endpoint
 DEFAULT_BEDROCK_REGION = "us-east-1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 ENV_FILE = repo_path(".env")
@@ -60,24 +62,21 @@ def get_llm():
             num_ctx=8192,
             keep_alive="30m",
         )
-    if provider == "bedrock":
-        from langchain_aws import ChatBedrockConverse
-
-        return ChatBedrockConverse(
-            model_id=os.environ.get("NUDGE_LLM_MODEL") or DEFAULT_BEDROCK_MODEL,
-            region_name=os.environ.get("AWS_REGION") or DEFAULT_BEDROCK_REGION,
-            bedrock_api_key=os.environ["AWS_BEARER_TOKEN_BEDROCK"],
-            temperature=0,
-            max_tokens=1024,
-        )
-    if provider in ("gemini", "openai_compatible"):
+    if provider in ("gemini", "bedrock", "openai_compatible"):
         from langchain_openai import ChatOpenAI
 
-        gemini = provider == "gemini"
+        if provider == "gemini":
+            model, base_url, key = DEFAULT_GEMINI_MODEL, GEMINI_BASE_URL, "GEMINI_API_KEY"
+        elif provider == "bedrock":
+            region = os.environ.get("AWS_REGION") or DEFAULT_BEDROCK_REGION
+            base_url = BEDROCK_BASE_URL.format(region=region)
+            model, key = DEFAULT_BEDROCK_MODEL, "AWS_BEARER_TOKEN_BEDROCK"
+        else:
+            model, base_url, key = "", os.environ["NUDGE_LLM_BASE_URL"], "NUDGE_LLM_API_KEY"
         return ChatOpenAI(
-            model=os.environ.get("NUDGE_LLM_MODEL", DEFAULT_GEMINI_MODEL if gemini else ""),
-            base_url=GEMINI_BASE_URL if gemini else os.environ["NUDGE_LLM_BASE_URL"],
-            api_key=os.environ["GEMINI_API_KEY" if gemini else "NUDGE_LLM_API_KEY"],
+            model=os.environ.get("NUDGE_LLM_MODEL") or model,
+            base_url=base_url,
+            api_key=os.environ[key],
             temperature=0,
             max_retries=6,  # free tiers rate-limit (HTTP 429); back off and retry
             timeout=60,

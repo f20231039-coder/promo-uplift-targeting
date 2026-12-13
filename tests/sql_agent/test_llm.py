@@ -41,8 +41,8 @@ def test_bedrock_explicit(monkeypatch):
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "test-token")
     monkeypatch.setenv("AWS_REGION", "us-west-2")
     m = llm_mod.get_llm()
-    assert type(m).__name__ == "ChatBedrockConverse"
-    assert m.region_name == "us-west-2"
+    assert type(m).__name__ == "ChatOpenAI"
+    assert "bedrock-mantle.us-west-2.api.aws" in str(m.openai_api_base)
     assert llm_mod.model_name(m) == llm_mod.DEFAULT_BEDROCK_MODEL
 
 
