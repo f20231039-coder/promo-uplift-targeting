@@ -54,7 +54,8 @@ Rules:
 {schema}
 - One SELECT statement only (WITH ... SELECT is fine). Never modify data.
 - Never output individual client_id values; counting them is fine.
-- Proportions are stored as 0-1 numbers (0.033 = 3.3 percentage points). Money is roubles (original).
+- Proportions are stored as 0-1 numbers (0.033 = 3.3 percentage points), EXCEPT columns ending in _pp,
+  which are already in percentage points (mde_pp = 1 means 1 pp). Money is roubles (original).
 - In analysis.* tables, filter split = 'test' for model results unless the user asks otherwise, and
   sms_cost_level = 'mid' for profit unless asked otherwise.
 - Give columns short readable aliases. Round decimals with round(x, 4).
