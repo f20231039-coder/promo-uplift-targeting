@@ -44,6 +44,9 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 | 2026-12-11 | Tune/choose uplift models by 3-fold CV on train+valid; refit on train+valid; score test once; non-test rows get out-of-fold scores | One 40k valid split was too noisy to pick between models (Qini CI ±0.006) |
 | 2026-12-11 | Regularized LightGBM grid (lr 0.02, 7–15 leaves, min_child_samples 1000–2000, col/row subsampling) | Raised CV Qini for every learner (T .0087→.0144, CT .0081→.0131, S .0136→.0156) |
 | 2026-12-11 | "Beats random" = Qini CI > 0 and not significantly worse than S-learner (paired bootstrap) — user approved | Learners tie on X5 (all paired diffs vs S include 0); "Qini > S" was a coin flip |
+| 2026-12-13 | SMS cost assumptions (₽ original): low 1.42 · mid 2.84 · high 5.68 | mid = break-even for send-to-all = ATE 0.0332 × avg receipt ₽427.29 × 20% margin; low ½, high 2× so the decision visibly changes across the grid |
+| 2026-12-13 | Targeting share chosen on the CV (out-of-fold) profit curve; profit reported on test; sensitivity grid computed on CV | Same "choose on dev, report on test" rule as the models |
+| 2026-12-13 | "Sleeping dogs" reported as *predicted* only | Their observed test uplift is +4.3 pp (n=1,575): no evidence the SMS harms anyone |
 | | | |
 
 ## Conventions
@@ -67,7 +70,7 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - (add as you discover)
 
 ## Status
-- Current stage: **4** (Stage 3 complete: evaluate step finished, best model passes the revised rule; policy step written, not yet run)
+- Current stage: **4** (Task 14 policy done 2026-12-13; next Task 15 power + experiment plan + notebook 03)
 - Branch: `build/whole-project` (merge base `61c9dad` on `main`). Not pushed; no remote yet.
 - Last completed: Tasks 1–13 done (Task 12 = CV-tuned models + revised "beats random" rule); power.py, explain.py, export.py, dashboard/BUILD_GUIDE.md written early.
 - Next task: see **Handover** below.
@@ -94,8 +97,8 @@ Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed
 | CUPED variance reduction | 13.7% (CUPED ATE +3.22 pp [2.82, 3.61]; regression adj. identical) |
 | Best model / Qini AUC | ensemble (S+X), CV-chosen. Test Qini 0.0093 [0.0026, 0.0158]; all learners tie with S (paired diffs include 0); response model −0.0013 |
 | Uplift@30% (model vs random) | test 5.6 pp (ensemble; learners 4.7–6.1 pp) vs 3.3 pp random ≈ 1.7× |
-| Recommended targeting share | |
-| Profit vs send-to-all (at default assumptions) | |
+| Recommended targeting share | 35% at mid SMS cost (10% at high, 75% at low); chosen on CV |
+| Profit vs send-to-all (at default assumptions) | test, per 100k customers, mid cost: uplift top-35% ₽42.6k vs send-all −₽0.2k (break-even) vs response-model top-10% −₽20.3k. High cost: ₽32.4k vs −₽284k. Low cost: ₽132.6k vs ₽141.8k (send to ~all). Quadrants: persuadables 29% of customers, +5.4 pp observed vs ~+2.5 pp others. SHAP top drivers: age (+), share of receipts with express points (+), card tenure (−), recent spend (−); surrogate R² 0.91 |
 | Text-to-SQL execution accuracy / unsafe blocked / false blocks | |
 
 ## Resume bullet template

@@ -330,4 +330,5 @@ def main(argv: list[str]) -> None:
 
 if __name__ == "__main__":
     np.seterr(all="ignore")
+    sys.stdout.reconfigure(encoding="utf-8")
     main(sys.argv)

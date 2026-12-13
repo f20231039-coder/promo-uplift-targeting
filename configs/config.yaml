@@ -16,5 +16,5 @@ policy:
   population: 100000            # profit reported per 100k customers
   margin_default: 0.20
   margin_grid: [0.15, 0.20, 0.25, 0.30]
-  sms_cost: {low: null, mid: null, high: null}   # filled in Task 14 (₽ original, assumption)
+  sms_cost: {low: 1.42, mid: 2.84, high: 5.68}   # ₽ original, ASSUMPTION: mid = break-even for send-to-all at default margin
   shares: 21                    # 0%, 5%, ..., 100%
