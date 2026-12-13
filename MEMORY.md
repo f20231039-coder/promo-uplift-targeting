@@ -76,24 +76,26 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - (add as you discover)
 
 ## Status
-- Current stage: **6** (Stages 4–5 done 2026-12-13: power, experiment plan, notebook 03, exports, BUILD_GUIDE numbers, decision memo + PDF, README Results, lineage, CI). Stage 6 waits on install approval (Node 26 + pnpm, Ollama).
-- Branch: `build/whole-project` (merge base `61c9dad` on `main`). Not pushed; no remote yet.
-- Last completed: Tasks 1–17. Power BI .pbix itself is the user's to build from `dashboard/BUILD_GUIDE.md` (exports in `dashboard/data/`, 14 tables).
-- Next task: see **Handover** below.
-- Blockers: none. Waiting on user later for: Power BI build, Node 26 + pnpm install, Ollama install, GitHub remote/push.
+- Current stage: **all 22 plan tasks done** (2026-12-13). Remaining: final whole-branch review + user-only items.
+- Branch: `build/whole-project` (merge base `61c9dad` on `main`), last commit `3c36a56`. Not pushed; no remote yet.
+- Blockers: none.
 
-## Handover (2026-12-11, read this first)
+## Handover (2026-12-13, read this first)
 Plan: `docs/superpowers/plans/2026-12-11-who-needs-the-nudge.md` · Spec: `docs/superpowers/specs/2026-12-11-who-needs-the-nudge-design.md` (spec wins).
-Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-the-nudge/progress.md` — every task line + every `Ruling:`. Execution mode: **native** (superpowers:executing-plans), final whole-branch review still to do.
-User rules: stop only on surprises (adaptation rules), **improve weak results before the next stage**, ₹0 setup (free tools only).
+Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-the-nudge/progress.md` — every `Task N: complete` line (1–22) + every `Ruling:`. Execution mode: **native** (superpowers:executing-plans).
+User rules: stop only on surprises, **improve weak results before moving on**, ₹0 setup (free tools only). Gemini free tier is the only LLM in use (user decision 2026-12-13; Bedrock comparison kept as a record only).
 
-1. ~~Check the evaluate step~~ **Done 2026-12-11 (took ~65 min).** `analysis.model_comparison` is final: best = `ensemble` (S+X), test Qini 0.0093 [0.0026, 0.0158], diff vs S [−0.0032, +0.0028] → `best_model_beats_random = True`. All 5 learners + ensemble pass the revised rule; the response ("likely buyer") model fails (worse than S, CI includes 0). Data tests for readout/segments/models pass.
-2. ~~Task 14~~ done (commit 9c31f09). Was: `uv run python -W ignore -m nudge.pipeline policy` (code in `run_policy`, uncommitted test `test_policy_tables` already added). It writes SMS cost defaults into `configs/config.yaml` once (mid = ATE × avg basket × 20% margin = break-even; low ½, high 2×) — record them in Decisions. Check the result is good (profit curve beats send-all/random at mid cost); if not, improve before Stage 5. Then `pytest tests/test_pipeline_data.py`, fill Results rows, commit "feat: targeting policy, sensitivity, quadrants, SHAP".
-3. ~~Task 15~~ done (e0e3687). Was: add `run_power` (MDE 0.5/1/2/3 pp at observed control conversion 0.6033, with/without CUPED VR 0.137) → `analysis.power`; write `reports/next_experiment_plan.md`; notebook 03; commit.
-4. ~~Tasks 16–17~~ done 2026-12-13. Was: run `python -m nudge.export`; fill `{…}` placeholders in `dashboard/BUILD_GUIDE.md` with real numbers; memo + PDF; README Results; dbt docs lineage screenshot; `.github/workflows/ci.yml`; drop the unusable `pyarrow` dependency from pyproject (needs numpy≥2; exports use DuckDB COPY).
-5. **Stage 6 (Tasks 18–22)** Text-to-SQL add-on, then **final whole-branch review** (superpowers:executing-plans "Final Review").
+State at end of day: nothing running (API, web server and evals all stopped). Working tree clean. 60 agent tests + 45 unit tests pass.
 
-Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed: `/models/`); always `read_text/write_text(encoding="utf-8")` on Windows (a cp1252 write once truncated `_marts.yml`); DuckDB ≥1.4 has no `Relation.fetchone()`; `transaction_id` is only unique per client; points spent are negative; `first_redeem_date` runs past the as-of date. A full model retrain (`pipeline models`) takes ~30 min; `evaluate` ~65 min (bootstraps). PDF: `uv run python reports/build/render_pdf.py reports/decision_memo.md` (headless Edge, own temp profile). Lineage: `uv run python docs/build/lineage.py` after `dbt docs generate`. Ruff/CI scope is `src tests` only.
+**Next, in order:**
+1. **Final whole-branch review** (superpowers:executing-plans "Final Review": review-package script + a fresh reviewer on the most capable model), then a fix pass, then superpowers:finishing-a-development-branch. Report every `Ruling:` line and deferred minor.
+2. *(optional, ~13 min, free)* Rerun the Gemini eval after the `_pp` prompt fix (`4b0f8e9`): `NUDGE_LLM_PROVIDER=gemini uv run python -W ignore -m nudge.sql_agent.eval.run_eval`, then update `reports/sqlagent_eval.md`, README and Results (current published numbers predate the fix: 97.5%, 15/15, 0/45).
+3. **User-only:** build the Power BI .pbix from `dashboard/BUILD_GUIDE.md` (data in `dashboard/data/`, run `make export` if missing); record the 2-min demo (`make ask` → http://localhost:3000/ask); decide on GitHub remote + push (ask first; CI in `.github/workflows/ci.yml` has never run).
+4. Stretch (only if asked): Hillstrom robustness run; EconML causal forest.
+
+**Stage 6 facts:** Gemini key in git-ignored `.env` (`GEMINI_API_KEY`; new-style keys don't start with `AIza`), default model `gemini-flash-lite-latest`. `.env` also holds an unused `AWS_BEARER_TOKEN_BEDROCK` (user may delete it). Bedrock key = "Mantle" OpenAI-compatible endpoint; Claude/GPT blocked on that account. Eval: `make sqleval`; reports `reports/sqlagent_eval_<provider>[_tag].md`. Web: Next.js 16.5 in `web/` on Node 24 + npm; `.claude/launch.json` has `agent-api` (:8000) and `web` (:3000).
+
+Gotchas found this session: never pipe pytest through `tail` inside an `&&` chain (it hides failures); `uv remove` while a Python process runs can half-delete packages on Windows — stop servers first, then `uv sync --all-groups --reinstall-package <pkg>`; always `read_text/write_text(encoding="utf-8")`; heredoc fallbacks (`python - <<EOF || ...`) can leave a stray process waiting on stdin.
 
 ## Results (fill with real numbers)
 | Metric | Value |
@@ -112,6 +114,7 @@ Gotchas found this session: `.gitignore` used to hide `nudge_dbt/models/` (fixed
 > Analyzed a real 200k-customer randomized promo campaign (X5 Retail); built dbt feature models over 45.8M transactions, validated the experiment (SRM, CUPED: 13.7% variance reduction) and trained uplift models whose top 30% of customers captured ~50% of incremental purchases (top 10%: +10.4 pp vs +3.3 pp average), turning a break-even blanket SMS into +₽42.6k per 100k customers (assumed costs).
 
 ## Log
+- 2026-12-13: Stages 4–6 done (power, memo, CI, dashboard exports, Text-to-SQL agent with guardrails, Gemini eval 97.5% / 15/15, Bedrock comparison, FastAPI + Next.js Ask page). Handover written.
 | Date | What was done | Next |
 |---|---|---|
 | 2026-10-31 | Project docs created | Week 0 setup |
