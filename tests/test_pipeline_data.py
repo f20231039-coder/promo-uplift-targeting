@@ -56,3 +56,10 @@ def test_policy_tables():
     pc = read_table("profit_curve")
     assert set(pc.strategy) == {"uplift", "response", "random", "send_all"}
     assert (pc[pc.share == 0].profit == 0).all()
+
+
+def test_power_table():
+    p = read_table("power")
+    assert set(p.mde_pp) == {0.5, 1.0, 2.0, 3.0}
+    assert (p.n_per_arm_cuped <= p.n_per_arm).all()
+    assert p.sort_values("mde_pp").n_per_arm.is_monotonic_decreasing

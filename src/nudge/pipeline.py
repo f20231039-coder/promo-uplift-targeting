@@ -13,6 +13,7 @@ import pandas as pd
 from nudge import evaluate as ev
 from nudge import experiment as ex
 from nudge import policy as pol
+from nudge import power as pw
 from nudge import uplift_models as um
 from nudge.config import load_config
 from nudge.db import connect, save_table
@@ -311,12 +312,29 @@ def run_policy() -> None:
     print(shap_imp.head(10).round(5).to_string(), "\nsurrogate R2:", round(r2, 3))
 
 
+def run_power() -> None:
+    """Sample size for the next test at the observed control conversion, with and without CUPED."""
+    from nudge.db import read_table
+
+    s = read_table("experiment_summary").iloc[0]
+    rows = []
+    for mde in (0.5, 1.0, 2.0, 3.0):
+        n = pw.sample_size_per_arm(float(s.conv_c), mde / 100)
+        rows.append({"mde_pp": mde, "p_control": float(s.conv_c), "n_per_arm": n,
+                     "n_per_arm_cuped": pw.with_cuped(n, float(s.variance_reduction)),
+                     "variance_reduction": float(s.variance_reduction)})
+    out = pd.DataFrame(rows)
+    save_table(out, "power")
+    print(out.to_string())
+
+
 STEPS = {
     "readout": run_readout,
     "segments": run_segments,
     "models": run_models,
     "evaluate": run_evaluate,
     "policy": run_policy,
+    "power": run_power,
 }
 
 
