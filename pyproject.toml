@@ -8,7 +8,6 @@ dependencies = [
     "dbt-core>=1.9",
     "dbt-duckdb>=1.9",
     "pandas>=2.2",
-    "pyarrow>=17",
     "numpy>=1.26,<2.0",
     "scipy>=1.11",
     "statsmodels>=0.14",

@@ -8,7 +8,7 @@ If you prefer Tableau Public (also free), the same tables and visuals apply; see
 
 1. Install Power BI Desktop from the Microsoft Store (free).
 2. From the repo root, refresh the data: `uv run python -m nudge.export`
-   This writes 13 tables to `dashboard/data/` as both `.parquet` and `.csv`.
+   This writes 14 tables to `dashboard/data/` as both `.parquet` and `.csv`.
 3. Takeaway titles in this guide use the real numbers from the pipeline run recorded in `MEMORY.md` (Results).
    If you re-run the pipeline, update the titles from `agg_experiment_summary`, `agg_model_comparison`
    and `agg_profit_curve`.
@@ -32,6 +32,7 @@ If you prefer Tableau Public (also free), the same tables and visuals apply; see
 | `agg_quadrant_profiles` | quadrant | 4 |
 | `agg_shap` | feature | 3 |
 | `agg_power` | MDE × CUPED on/off | (optional appendix page) |
+| `agg_policy_recommendation` | one row per SMS cost level | 4 |
 
 **Model view:** relate `fact_customer_scores[client_id]` → `dim_customer[client_id]` (many-to-one, single direction).
 All `agg_*` tables stay unrelated (they are pre-aggregated).
@@ -55,7 +56,7 @@ so all reported numbers come from the untouched test split.
 
 ## Page 1: Campaign readout
 
-Title: **"The SMS campaign worked: +{ATE} pp more customers bought, and the test was run correctly."**
+Title: **"The SMS campaign worked: +3.3 pp more customers bought, and the test was run correctly."**
 
 Top row, four cards (source `agg_experiment_summary`):
 
@@ -81,11 +82,11 @@ Middle right: **scatter chart**, "Covariate balance (SMD)", from `agg_balance`: 
 Add constant lines at −0.1 and +0.1 (*Analytics → X-axis constant line*). Colour by `flagged` (teal false / red true).
 
 Bottom: **text box** with the takeaway (from `MEMORY.md` Results):
-"{N_extra} extra purchasing customers per 1,000 SMS. Groups were balanced (all |SMD| < 0.1), so the lift is causal."
+"33 extra purchasing customers per 1,000 SMS (63.7% vs 60.3% bought; 95% CI +2.9 to +3.7 pp). Groups were balanced (all |SMD| < 0.01, SRM p = 0.86), so the lift is causal."
 
 ## Page 2: Who responds (segments)
 
-Title: **"The SMS works best on light, older and promo-point customers, and barely moves frequent shoppers."**
+Title: **"The SMS works best on older, light and promo-point customers (+4.5 to +6.3 pp) and moves frequent shoppers least (+1.3 pp)."**
 (Check this wording against `agg_segments` after every re-run.)
 
 - **Slicer**: `agg_segments[segment_var]` (single select, default `frequency_bucket`).
@@ -97,7 +98,9 @@ Title: **"The SMS works best on light, older and promo-point customers, and bare
 
 ## Page 3: Uplift model performance (test split)
 
-Title: **"The {best model} model finds the persuadable customers: the top 30% show {uplift@30} pp lift vs {ATE} pp on average."**
+Title: **"The model finds the persuadable customers: the top 10% show +10.4 pp lift and the top 30% +5.6 pp, vs +3.3 pp on average."**
+
+Subtitle text box: "All five learners beat random and tie with each other; the classic 'likely buyer' model does not find persuadable customers. Test split, scored once."
 
 - **Line chart** "Qini curve": `agg_qini_curves`, X = `share`, Y = `qini`, Legend = `model`.
   Page filter `split = "test"`; keep models `s, t, ct, x, forest, random`. Random = dashed grey.
@@ -109,7 +112,7 @@ Title: **"The {best model} model finds the persuadable customers: the top 30% sh
 
 ## Page 4: Targeting decision (the "what-if" page)
 
-Title: **"Send to the top {share}% by predicted uplift: {X}× the profit of sending to everyone (at assumed costs)."**
+Title: **"At ₽2.84 per SMS (assumed), send to the top 35% by predicted uplift: +₽42.6k per 100k customers, while sending to everyone only breaks even."**
 
 **What-if parameters** (*Modeling → New parameter → Numeric range*):
 
@@ -144,8 +147,10 @@ Within budget = IF ( MAX ( agg_profit_curve[n_targeted] ) <= [Budget (messages p
 - **Line chart** "Profit vs share targeted": X = `share`, Y = `Profit (₽ original)`, Legend = `strategy`
   (`uplift` teal, `response` dark grey, `random` light grey dashed; `send_all` as a single marker at 100%).
   Visual filter `Within budget = 1`.
-- **Card** "Recommended share" from `agg_profit_curve` via:
-  `Best share = MAXX ( TOPN ( 1, FILTER ( agg_profit_curve, agg_profit_curve[strategy] = "uplift" && [Within budget] = 1 ), [Profit (₽ original)], DESC ), agg_profit_curve[share] )`
+- **Card** "Recommended share (chosen on CV data)" from `agg_policy_recommendation`, filtered to the cost level shown:
+  `Recommended share = MAX ( agg_policy_recommendation[share] )`. Do **not** compute the best share from the test curve; that would choose on test.
+  For the live what-if, an exploratory card may compute the best share on the CV curve (`agg_profit_curve[split] = "cv"`):
+  `Best share (what-if, CV) = MAXX ( TOPN ( 1, FILTER ( agg_profit_curve, agg_profit_curve[strategy] = "uplift" && agg_profit_curve[split] = "cv" && agg_profit_curve[sms_cost_level] = "mid" && [Within budget] = 1 ), [Profit (₽ original)], DESC ), agg_profit_curve[share] )`
 - **Donut** "Customer quadrants": `agg_quadrant_profiles`, Legend = `quadrant`, Values = `n`
   (persuadable green, sleeping_dog red, sure_thing light grey, lost_cause dark grey).
 - **Table** "Quadrant profiles": `quadrant`, `n`, `observed_uplift`, `age_clean`, `txn_count`, `avg_basket`,

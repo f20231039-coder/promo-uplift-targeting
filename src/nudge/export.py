@@ -28,6 +28,7 @@ EXPORTS: dict[str, tuple[str | None, str | None]] = {
     "agg_quadrant_profiles": ("quadrant_profiles", None),
     "agg_shap": ("shap_importance", None),
     "agg_power": ("power", None),
+    "agg_policy_recommendation": ("policy_recommendation", None),
 }
 
 

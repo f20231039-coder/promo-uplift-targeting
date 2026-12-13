@@ -15,7 +15,8 @@ def test_export_all_writes_parquet_and_csv(tmp_warehouse, tmp_path):
         save_table(pd.DataFrame({"client_id": ["c1", "c2"], "v": [1, 2]}), name)
     out = tmp_path / "exports"
     paths = export_all(out)
-    assert len(paths) == 2 * len(EXPORTS) == 26
+    assert len(paths) == 2 * len(EXPORTS) == 28
+    assert "agg_policy_recommendation" in EXPORTS
     import duckdb
     con2 = duckdb.connect()
     for name in EXPORTS:
