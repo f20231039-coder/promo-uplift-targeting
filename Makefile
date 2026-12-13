@@ -28,8 +28,8 @@ lint:
 	uv run ruff check src tests
 	uv run sqlfluff lint nudge_dbt/models
 
-ask:
-	@echo "Defined in Stage 6 (Task 22)"
+ask:  ## agent API on :8000 + web page on http://localhost:3000/ask (needs GEMINI_API_KEY in .env, or Ollama)
+	uv run uvicorn nudge.sql_agent.api:app --port 8000 & npm run dev --prefix web
 
-sqleval:
-	@echo "Defined in Stage 6 (Task 21)"
+sqleval:  ## 50 questions + 15 attacks -> reports/sqlagent_eval_<provider>.md
+	uv run python -W ignore -m nudge.sql_agent.eval.run_eval

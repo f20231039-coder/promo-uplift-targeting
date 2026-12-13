@@ -1,0 +1,28 @@
+// Proxies the browser's question to the Python agent API (FastAPI), so the page never talks to it directly.
+const API_URL = process.env.NUDGE_API_URL ?? "http://localhost:8000";
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ detail: "Request body must be JSON." }, { status: 400 });
+  }
+
+  try {
+    const upstream = await fetch(`${API_URL}/ask`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120_000),
+      cache: "no-store",
+    });
+    const data = await upstream.json().catch(() => ({ detail: "The agent API returned an invalid response." }));
+    return Response.json(data, { status: upstream.status });
+  } catch {
+    return Response.json(
+      { detail: "Can't reach the agent API. Start it with: uv run uvicorn nudge.sql_agent.api:app --port 8000" },
+      { status: 503 },
+    );
+  }
+}

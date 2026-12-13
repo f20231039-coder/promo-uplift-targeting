@@ -14,7 +14,7 @@
 5. **Ask the campaign data (optional add-on):** can a marketing manager ask questions in plain English and get correct, safe SQL answers?
 
 ## Add-on: "Ask the campaign data" (Text-to-SQL agent with guardrails)
-A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection, SQL parser check (SELECT only), table allowlist, automatic row limit and timeout, sensitive-column masking, bounded self-correction and injection tests. Measured on 50 hand-written questions with known answers.
+A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection with file access off, SQL parser check (SELECT only), table allowlist, a rule that customer IDs can only be counted, automatic row limit and timeout, output masking, bounded self-correction (max 2 retries) and injection tests. Measured on 50 hand-written questions with known answers plus 15 attacks. LLM: Gemini free tier by default (key in a git-ignored `.env`, see `.env.example`); local Ollama or Amazon Bedrock also supported. Run `make ask` and open http://localhost:3000/ask.
 
 ## Results
 All numbers come from the pipeline (`analysis.*` tables). Model and targeting choices were made by cross-validation on
@@ -35,7 +35,7 @@ SMS cost and margin are **assumptions**.
 - **No evidence the SMS puts anyone off:** even the model's predicted "sleeping dogs" bought more when messaged.
 - **Next test:** policy-top-35% vs random-35% vs no SMS needs ~129k customers per arm with CUPED
   ([plan](reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
-- Text-to-SQL agent (add-on): _in progress_.
+- **Text-to-SQL agent (add-on):** **97.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped, 0 false blocks, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](reports/sqlagent_eval.md)).
 
 Read the one-page **[decision memo](reports/decision_memo.md)** ([PDF](reports/decision_memo.pdf)),
 the notebooks ([EDA](notebooks/01_eda.ipynb) · [readout](notebooks/02_experiment_readout.ipynb) ·
