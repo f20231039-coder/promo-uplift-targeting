@@ -5,7 +5,7 @@ DBT_DIRS = --project-dir nudge_dbt --profiles-dir nudge_dbt
 .PHONY: setup data build analyze export test lint ask sqleval
 
 setup:
-	uv sync
+	uv sync --all-groups
 	uv run python -c "import pathlib; pathlib.Path('data/raw').mkdir(parents=True, exist_ok=True)"
 
 data:

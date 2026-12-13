@@ -20,7 +20,7 @@ jobs:
       - name: Install
         run: |
           uv python install 3.11
-          uv sync --frozen
+          uv sync --frozen --all-groups
           mkdir -p data/raw
 
       - name: Ruff

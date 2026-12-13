@@ -1,0 +1,38 @@
+# Short descriptions of the analysis.* tables (written by nudge.pipeline) for the Text-to-SQL prompt.
+# Conventions: conversion/uplift columns are proportions (0.033 = 3.3 percentage points); money is ₽ (original);
+# SMS cost and margin are ASSUMPTIONS, not data. split ∈ {train, valid, test, cv}; report on 'test' by default.
+analysis.experiment_summary: >
+  One row. Overall experiment readout: n_t/n_c group sizes, srm_p (sample ratio mismatch p-value), conv_t/conv_c
+  conversion, ate (treatment − control, proportion) with ate_ci_low/high, cuped_ate, variance_reduction (CUPED),
+  rel_lift, extra_buyers_per_1000 SMS, avg_basket_value (₽).
+analysis.balance: >
+  Covariate balance: per feature, mean_t, mean_c, standardized mean difference smd, flagged if |smd| > 0.1.
+analysis.segments: >
+  Lift by customer segment. segment_var (e.g. age_band, frequency_bucket) and segment value; conv_t, conv_c,
+  lift with ci_low/ci_high, p_value, p_adj (Benjamini–Hochberg), significant.
+analysis.model_comparison: >
+  Uplift model quality per model and split: qini_auc with CI, paired difference vs the S-learner CI, uplift_at_30
+  (observed lift in the top 30%), beats_random, cv_qini_fold_mean, is_best. Models: s, t, ct, x, forest, ensemble, response.
+analysis.deciles: >
+  Per model, split and predicted-uplift decile (1 = highest): n, conv_t, conv_c, observed uplift, mean_pred.
+analysis.qini_curves: >
+  Qini curve points (share targeted → qini) per model and split.
+analysis.scores: >
+  One row per customer: split, treatment_flg, target (bought), predicted uplift from each model (uplift_s ...
+  uplift_ensemble), p_response, quadrant (persuadable, sure_thing, lost_cause, sleeping_dog), decile,
+  selected_by_policy (in the recommended targeting share).
+analysis.profit_curve: >
+  Profit (₽ per 100k customers, assumed costs) by strategy (uplift, response, random, send_all), share targeted,
+  split, margin, sms_cost_level (low/mid/high): n_targeted, uplift_in_top, incr_purchasers, revenue, cost, profit.
+analysis.policy_recommendation: >
+  Recommended share to target per sms_cost_level (chosen on CV data), with profit_test, profit_send_all_test, profit_ratio.
+analysis.sensitivity: >
+  Best share and profit across a grid of margin × sms_cost_level, with profit_send_all.
+analysis.quadrant_profiles: >
+  Per quadrant (test split): n, share of customers, conv_t, conv_c, observed_uplift and average profile features.
+analysis.shap_importance: >
+  Drivers of predicted uplift: feature, mean_abs_shap (importance), mean_shap_sign (+1 = higher value → more uplift).
+analysis.tuned_params: >
+  Chosen hyperparameters (params, JSON text) and cross-validated Qini (cv_qini_fold_mean) per model.
+analysis.power: >
+  Sample size per arm for a minimum detectable effect mde_pp (percentage points), without and with CUPED.
