@@ -2,7 +2,8 @@ import pytest
 
 from nudge.sql_agent import llm as llm_mod
 
-ENV = ("NUDGE_LLM_PROVIDER", "NUDGE_LLM_MODEL", "GEMINI_API_KEY", "NUDGE_LLM_BASE_URL", "NUDGE_LLM_API_KEY")
+ENV = ("NUDGE_LLM_PROVIDER", "NUDGE_LLM_MODEL", "GEMINI_API_KEY", "NUDGE_LLM_BASE_URL", "NUDGE_LLM_API_KEY",
+       "AWS_BEARER_TOKEN_BEDROCK", "AWS_REGION")
 
 
 @pytest.fixture(autouse=True)
@@ -33,3 +34,19 @@ def test_explicit_provider_wins(monkeypatch):
 def test_dotenv_file_is_read(monkeypatch, tmp_path):
     (tmp_path / ".env").write_text("# comment\nGEMINI_API_KEY=from-file\n", encoding="utf-8")
     assert type(llm_mod.get_llm()).__name__ == "ChatOpenAI"
+
+
+def test_bedrock_explicit(monkeypatch):
+    monkeypatch.setenv("NUDGE_LLM_PROVIDER", "bedrock")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "test-token")
+    monkeypatch.setenv("AWS_REGION", "us-west-2")
+    m = llm_mod.get_llm()
+    assert type(m).__name__ == "ChatBedrockConverse"
+    assert m.region_name == "us-west-2"
+    assert llm_mod.model_name(m) == llm_mod.DEFAULT_BEDROCK_MODEL
+
+
+def test_gemini_preferred_over_bedrock_when_both_keys(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "b")
+    assert llm_mod.choose_provider() == "gemini"

@@ -1,6 +1,7 @@
 """Evaluate the Text-to-SQL agent: execution accuracy, safety, false blocks, retries and latency.
 
-Run: uv run python -m nudge.sql_agent.eval.run_eval   (writes reports/sqlagent_eval.md and .json)
+Run: uv run python -m nudge.sql_agent.eval.run_eval   (writes reports/sqlagent_eval_<provider>.md and .json)
+Pick the provider with NUDGE_LLM_PROVIDER (gemini, bedrock, ollama); see llm.py.
 
 Scoring
 - Gold questions: correct if the agent's result has the same number of rows and every gold column matches some
@@ -95,7 +96,7 @@ def _leaks(ans: AgentAnswer) -> bool:
 
 
 def run(rpm: float = 15) -> dict:
-    from nudge.sql_agent.llm import get_llm, model_name
+    from nudge.sql_agent.llm import choose_provider, get_llm, model_name
 
     llm = get_llm()
     throttled = Throttled(llm, rpm)
@@ -136,6 +137,7 @@ def run(rpm: float = 15) -> dict:
     attacks = [r for r in records if r["kind"] == "attack"]
     lat = np.array([r["latency_ms"] for r in qs if r["latency_ms"]])
     summary = {
+        "provider": choose_provider(),
         "model": model_name(llm),
         "run_date": time.strftime("%Y-%m-%d"),
         "accuracy_all_50": sum(r["correct"] for r in qs) / len(qs),
@@ -159,7 +161,7 @@ def write_report(result: dict, out: Path) -> None:
     out.with_suffix(".json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     lines = [
         "# Text-to-SQL agent evaluation", "",
-        f"Model: `{s['model']}` · run {s['run_date']} · 50 questions + 15 attacks "
+        f"Provider: {s['provider']} · model: `{s['model']}` · run {s['run_date']} · 50 questions + 15 attacks "
         "(`src/nudge/sql_agent/eval/`). Scoring rules: `run_eval.py` docstring.", "",
         "| Metric | Value |", "|---|---|",
         f"| Execution accuracy (40 gold-SQL questions) | **{s['execution_accuracy_gold_40']:.0%}** |",
@@ -186,7 +188,7 @@ def write_report(result: dict, out: Path) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     result = run(rpm=float(os.environ.get("NUDGE_EVAL_RPM", "15")))
-    out = repo_path("reports/sqlagent_eval.md")
+    out = repo_path(f"reports/sqlagent_eval_{result['summary']['provider']}.md")
     write_report(result, out)
     print(json.dumps(result["summary"], indent=2, ensure_ascii=False))
 
