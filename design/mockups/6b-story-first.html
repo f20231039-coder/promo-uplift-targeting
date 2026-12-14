@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6B · Story-first (warm) — Who Needs the Nudge?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v6.css">
+<script src="data.js"></script>
+<script src="v6.js"></script>
+<style>
+  .hero { padding: 72px 0 0; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(44px, 6vw, 80px); line-height: .98; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--coral); }
+  .hero .sub { font-size: 20px; color: var(--ink-2); margin: 20px 0 0; max-width: 34ch; }
+  .hero .actions { display: flex; gap: 10px; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px Onest; padding: 12px 18px; border-radius: 12px; text-decoration: none; }
+  .btn.primary { background: var(--coral); color: #fff; } .btn.primary:hover { background: var(--coral-deep); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); } .btn.ghost:hover { border-color: var(--coral); }
+  .result { background: var(--peach); border-radius: 24px; padding: 28px; }
+  .result .big { font: 800 88px/0.95 "Bricolage Grotesque"; letter-spacing: -.045em; color: var(--coral); }
+  .result .big small { font-size: 34px; letter-spacing: -.02em; }
+  .result .cap { font-size: 16px; color: var(--ink-2); margin: 6px 0 22px; }
+  .bar { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; gap: 12px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+  .bar .track { height: 14px; background: #fff; border-radius: 999px; overflow: hidden; }
+  .bar .fill { display: block; height: 100%; border-radius: 999px; }
+  .bar b { font: 500 14px "JetBrains Mono"; color: var(--ink); text-align: right; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+  .strip div { background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--ink-2); }
+  .strip b { display: block; font: 700 20px "Bricolage Grotesque"; color: var(--ink); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 72px; border-top: 1px solid var(--line); }
+  .steps div { padding: 18px 18px 0 0; font-size: 14px; color: var(--ink-2); }
+  .steps b { display: block; font: 600 15px Onest; color: var(--ink); margin-bottom: 2px; }
+  .steps .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--peach); color: var(--coral-deep); font: 700 12px Onest; margin-bottom: 10px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+  .askband { margin-top: 104px; background: radial-gradient(900px 300px at 10% 0%, #ffe1d3 0%, transparent 60%), var(--peach); padding: 72px 0; border-top: 1px solid var(--line); }
+  .askgrid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
+  .askgrid h2 { font-size: 44px; line-height: 1.02; }
+  .askgrid .sub { color: var(--ink-2); font-size: 17px; margin: 14px 0 0; }
+  .askgrid ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+  .askgrid li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  footer { margin-top: 0; }
+  @media (max-width: 900px) { .hero-grid, .two, .askgrid { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } .result .big { font-size: 64px; } }
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#cf4529"/><path d="M8 18l5-5 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Who Needs the Nudge?</div>
+  <nav class="links"><a href="#target">Targeting</a><a href="#who">Who it moves</a><a href="#segments">Segments</a><a class="cta" href="#ask">Ask the data</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="tag">Uplift modeling · real randomized experiment</span>
+        <h1 style="margin-top:18px">Who actually needs the <em>nudge?</em></h1>
+        <p class="sub">A promo SMS to 200,039 grocery customers. It worked, but only some people needed it.</p>
+        <div class="actions"><a class="btn primary" href="#target">See the decision</a><a class="btn ghost" href="#ask">Ask the data</a></div>
+      </div>
+      <div class="result">
+        <div class="big"><span data-count="3.32" data-pre="+">+3.32</span><small> pp</small></div>
+        <div class="cap">more customers bought after the SMS</div>
+        <div class="bar growx"><span>Got the SMS</span><div class="track"><span class="fill" style="width:63.7%;background:var(--coral)"></span></div><b>63.7%</b></div>
+        <div class="bar growx"><span>No SMS</span><div class="track"><span class="fill" style="width:60.3%;background:var(--slate)"></span></div><b>60.3%</b></div>
+        <div class="strip"><div><b>33</b>extra buyers per 1,000</div><div><b>p = 0.86</b>fair random split</div><div><b>2.90–3.75</b>95% CI, pp</div></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div><span class="n">1</span><b>Clean the data</b>45.8M purchase lines into tested dbt models.</div>
+      <div><span class="n">2</span><b>Check the experiment</b>Balanced groups; CUPED cut noise 13.7%.</div>
+      <div><span class="n">3</span><b>Model who it moves</b>5 uplift models, judged on unseen data.</div>
+      <div><span class="n">4</span><b>Decide who to message</b>Profit by share; pick the best.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="target">
+    <div class="sec-h"><h2>Send to the top 35%.</h2><p><b style="color:var(--ink)">+₽42.6k</b> per 100k customers*. Messaging everyone only breaks even.</p></div>
+    <div class="card"><div class="chart" id="profit"></div>
+      <div class="legend"><span><i style="background:#cf4529"></i>Uplift model</span><span><i style="background:#b3abbd"></i>Likely-buyer list</span></div>
+      <div class="note">*₽ (original), untouched test set. Margin 20% and SMS cost are assumptions. Hover for values.</div></div>
+  </section>
+
+  <section class="sec" id="who">
+    <div class="sec-h"><h2>One group is worth paying for.</h2><p>The top tenth gains +10.4 pp; most others gain 1–4 pp.</p></div>
+    <div class="two">
+      <div class="card"><div class="chart" id="deciles"></div><div class="legend"><span><i style="background:#cf4529"></i>Observed lift</span><span><i style="background:#4b2a6b;height:3px;vertical-align:3px"></i>Model prediction</span></div></div>
+      <div class="matrix" id="matrix"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="segments">
+    <div class="sec-h"><h2>Who responds most</h2><p>Lift by segment, with 95% intervals.</p></div>
+    <div class="card"><div class="chart" id="seg"></div></div>
+  </section>
+</main>
+
+<section class="askband" id="ask">
+  <div class="wrap askgrid">
+    <div>
+      <h2>Ask the data yourself.</h2>
+      <p class="sub">Plain-English questions become checked, read-only SQL.</p>
+      <ul>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cf4529" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>97.5% of test questions answered correctly</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cf4529" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>15 of 15 unsafe requests stopped</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cf4529" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Every answer shows its SQL</li>
+      </ul>
+    </div>
+    <div id="asktool">
+      <div class="ask-input">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#736a80" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input aria-label="Your question"><button>Ask</button>
+      </div>
+      <div class="chips"><button data-answer="work">Did the SMS work?</button><button data-answer="age">Lift by age band</button><button data-answer="quadrant">Customers per type</button></div>
+      <div class="answer">
+        <p class="text"></p>
+        <div class="split"><table class="rtable"></table><pre class="sql"></pre></div>
+        <div class="meta"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#cf4529" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>read-only check passed</span><span class="ms"></span><span>gemini-flash-lite</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap">Data: X5 RetailHero uplift dataset (public). Individual customer IDs are never shown.</div></footer>
+<script>
+  V6.ask(document.getElementById("asktool"));
+  V6.profit(document.getElementById("profit"));
+  V6.deciles(document.getElementById("deciles"));
+  V6.matrix(document.getElementById("matrix"));
+  V6.segments(document.getElementById("seg"));
+  V6.countUp(document.querySelector(".result"));
+  document.querySelectorAll(".growx").forEach((el) => requestAnimationFrame(() => el.classList.add("in")));
+</script>
+</body>
+</html>
