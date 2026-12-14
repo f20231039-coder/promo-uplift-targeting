@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5C · Ask-first — Who Needs the Nudge?</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+  :root { --bg: #ffffff; --tint: #f4f8f7; --ink: #111827; --ink-2: #4b5563; --line: #e5e7eb; --accent: #0f766e; --accent-soft: #e6f4f1; --grey: #9ca3af; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font: 16px/1.6 Geist, system-ui, sans-serif; }
+  ::selection { background: var(--accent-soft); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  nav { height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  nav b { font-weight: 600; } nav .links { display: flex; gap: 22px; font-size: 14px; } nav a { color: var(--ink-2); text-decoration: none; } nav a:hover { color: var(--ink); }
+  h1, h2, h3 { margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .hero { background: var(--tint); border-bottom: 1px solid var(--line); padding: 56px 0 40px; }
+  .hero h1 { font-size: 42px; line-height: 1.1; font-weight: 700; text-align: center; }
+  .hero .sub { text-align: center; color: var(--ink-2); font-size: 18px; margin: 12px auto 28px; max-width: 58ch; }
+  .askbox { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #d6dcdb; border-radius: 14px; box-shadow: 0 1px 2px rgba(17,24,39,.04), 0 12px 32px rgba(17,24,39,.07); padding: 8px; display: flex; gap: 8px; }
+  .askbox:focus-within { border-color: var(--accent); }
+  .askbox input { flex: 1; border: 0; font: 17px Geist; padding: 12px 12px; color: var(--ink); }
+  .askbox input:focus { outline: none; }
+  .askbox button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; font: 600 15px Geist; padding: 0 22px; cursor: pointer; }
+  .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chips span { font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--ink-2); cursor: pointer; }
+  .answer { max-width: 780px; margin: 20px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .answer p { margin: 0 0 14px; font-size: 17px; }
+  .answer .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 16px; }
+  table { border-collapse: collapse; width: 100%; font: 14px "Geist Mono"; } th { text-align: left; font: 500 12px Geist; color: var(--ink-2); padding-bottom: 6px; } td { padding: 7px 0; border-top: 1px solid var(--line); } td:last-child, th:last-child { text-align: right; }
+  pre { margin: 0; background: #f8fafa; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 13px/1.6 "Geist Mono"; overflow: auto; }
+  .meta { font-size: 12px; color: var(--ink-2); margin-top: 10px; display: flex; gap: 14px; }
+  .meta i { font-style: normal; color: var(--accent); }
+
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .strip div { padding: 22px 20px 20px 0; font-size: 14px; color: var(--ink-2); }
+  .strip b { display: block; font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+  section { padding: 56px 0 0; }
+  .sh h2 { font-size: 26px; font-weight: 700; } .sh p { color: var(--ink-2); margin: 6px 0 20px; max-width: 64ch; }
+  .two { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 28px; align-items: start; }
+  svg text { font: 12px "Geist Mono"; fill: var(--ink-2); }
+  .list .r { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .list b { font-family: "Geist Mono"; font-weight: 500; } .pos { color: var(--accent); } .neg { color: #b91c1c; }
+  .note { font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+  .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .q { padding: 18px; border-right: 1px solid var(--line); } .q:last-child { border-right: 0; }
+  .q.on { background: var(--accent-soft); }
+  .q .n { font: 600 28px "Geist"; letter-spacing: -.02em; } .q h3 { font-size: 15px; margin: 2px 0 6px; } .q p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .q .a { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); } .q.on .a { color: var(--accent); }
+  .how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .how div { border-top: 2px solid var(--ink); padding-top: 12px; font-size: 14px; color: var(--ink-2); }
+  .how b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 20px 0 36px; font-size: 13px; color: var(--ink-2); }
+  @media (max-width: 860px) { nav .links { display: none; } .strip, .quad, .how { grid-template-columns: 1fr 1fr; } .two, .answer .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 32px; } .q { border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="wrap"><nav><b>Who Needs the Nudge?</b><div class="links"><a href="#results">Results</a><a href="#types">Customer types</a><a href="#how">How it was built</a></div></nav></div>
+<header class="hero">
+  <div class="wrap">
+    <h1>Ask a real marketing experiment anything</h1>
+    <p class="sub">200,039 grocery customers, half sent a promo SMS at random. Ask in plain English; the answer comes with the exact SQL that produced it.</p>
+    <div class="askbox"><input id="q" aria-label="Your question"><button>Ask</button></div>
+    <div class="chips"><span>Did the SMS work?</span><span>Lift by age band</span><span>Average basket by customer type</span><span>Best decile's lift</span></div>
+    <div class="answer">
+      <p id="ans"></p>
+      <div class="grid"><table id="tbl"></table><pre id="sql"></pre></div>
+      <div class="meta"><span><i>●</i> read-only</span><span>2.4 s</span><span>gemini-flash-lite</span><span>customer IDs never shown</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="strip" id="results">
+    <div><b>+3.32 pp</b>purchase lift from the SMS</div>
+    <div><b>33</b>extra buyers per 1,000 SMS</div>
+    <div><b>Top 35%</b>recommended send share</div>
+    <div><b>97.5%</b>agent accuracy · 15/15 attacks stopped</div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>Send to the top 35%, not to everyone</h2><p>Ranked by predicted uplift, the top 35% earns the most. Messaging everyone breaks even; the usual likely-buyer list loses money.</p></div>
+    <div class="two">
+      <svg id="profit" viewBox="0 0 640 290" width="100%" role="img" aria-label="Profit curve"></svg>
+      <div class="list">
+        <div class="r"><span>Top 35% by uplift</span><b class="pos">+₽42,611</b></div>
+        <div class="r"><span>Likely-buyer list, 35%</span><b class="neg">−₽28,737</b></div>
+        <div class="r"><span>Send to everyone</span><b>−₽213</b></div>
+        <div class="note">Per 100k customers, ₽ (original), untouched test set. Margin 20% and SMS cost are assumptions.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="types">
+    <div class="sh"><h2>Four customer types</h2><p>Only Persuadables are worth paying to message.</p></div>
+    <div class="quad" id="quad"></div>
+  </section>
+
+  <section id="how">
+    <div class="sh"><h2>How it was built</h2></div>
+    <div class="how">
+      <div><b>Pipeline</b>45.8M purchase lines → dbt + DuckDB features, tested.</div>
+      <div><b>Experiment</b>Randomization checks, ATE with bootstrap CIs, CUPED.</div>
+      <div><b>Uplift models</b>5 learners + ensemble, chosen on CV, scored once on test.</div>
+      <div><b>AI agent</b>LangGraph Text-to-SQL with SQL guardrails and a 65-item eval.</div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Data: X5 RetailHero uplift dataset (public).</div></footer>
+<script>
+const D = window.NUDGE, AC = "#0f766e";
+(function () {
+  const s = document.getElementById("profit"), W = 640, L = 44, top = 10, B = 260, lo = -50000, hi = 70000;
+  const x = (v) => L + v * (W - L - 10), y = (v) => top + (hi - v) / (hi - lo) * (B - top);
+  let g = "";
+  [-40000, 0, 40000].forEach((t) => g += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? "#f1f3f4" : "#cfd4d8"}"/><text x="0" y="${y(t) + 4}">${t / 1000}k</text>`);
+  [0, .5, 1].forEach((t) => g += `<text x="${x(t)}" y="${B + 22}" text-anchor="middle">${t * 100}%</text>`);
+  const p = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(D.shares[i])},${y(v)}`).join("");
+  g += `<path d="${p(D.profit.response)}" fill="none" stroke="#9ca3af" stroke-width="2"/><path d="${p(D.profit.uplift)}" fill="none" stroke="${AC}" stroke-width="3"/>`;
+  g += `<circle cx="${x(.35)}" cy="${y(42611)}" r="5" fill="${AC}"/><text x="${x(.35) + 10}" y="${y(42611) - 8}" style="fill:#111827">35% · +₽42.6k</text><text x="${x(.62)}" y="${y(25635) + 22}">likely-buyer list</text>`;
+  s.innerHTML = g;
+})();
+document.getElementById("quad").innerHTML = D.quadrants.map((q) => `<div class="q ${q.key === "persuadable" ? "on" : ""}"><div class="n">${Math.round(q.share)}%</div><h3>${q.name}</h3><p>${q.note}. +${q.lift} pp observed.</p><div class="a">${q.action}</div></div>`).join("");
+const A = D.ask; document.getElementById("q").value = A.q; document.getElementById("ans").textContent = A.answer; document.getElementById("sql").textContent = A.sql;
+document.getElementById("tbl").innerHTML = `<tr><th>quadrant</th><th>customers</th></tr>` + A.rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+</script>
+</body>
+</html>

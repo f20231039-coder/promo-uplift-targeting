@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5B · Report with sidebar — Who Needs the Nudge?</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+  :root { --bg: #fbfbfa; --card: #fff; --ink: #1d2321; --ink-2: #57605c; --line: #e5e7e4; --soft: #f2f4f2; --accent: #1f7a4d; --accent-soft: #e4f2ea; --grey: #a3aba7; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.65 Figtree, system-ui, sans-serif; }
+  ::selection { background: var(--accent-soft); }
+  .layout { display: grid; grid-template-columns: 260px 1fr; max-width: 1240px; margin: 0 auto; }
+  aside { min-width: 0; position: sticky; top: 0; height: 100vh; padding: 32px 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
+  aside .brand { font-weight: 700; font-size: 18px; line-height: 1.25; }
+  aside .brand span { display: block; font-weight: 400; font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+  aside nav { display: grid; gap: 2px; }
+  aside nav a { white-space: nowrap; color: var(--ink-2); text-decoration: none; padding: 7px 10px; border-radius: 6px; font-size: 15px; }
+  aside nav a:hover { background: var(--soft); color: var(--ink); }
+  aside nav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  aside .stack { margin-top: auto; font-size: 13px; color: var(--ink-2); }
+  aside .stack b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+  main { padding: 40px 48px 64px; min-width: 0; }
+  h1, h2, h3 { margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: 40px; line-height: 1.12; font-weight: 700; max-width: 22ch; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 62ch; margin: 14px 0 28px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .kpi span { font-size: 13px; color: var(--ink-2); }
+  .kpi b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; }
+  .kpi small { font-size: 12px; color: var(--ink-2); }
+  section { margin-top: 48px; scroll-margin-top: 24px; }
+  h2 { font-size: 24px; font-weight: 700; }
+  section > p { color: #3a433f; max-width: 66ch; margin: 8px 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 16px; }
+  svg text { font: 12px "Geist Mono"; fill: var(--ink-2); }
+  .cap { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+  .rows .r { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .rows .r:last-child { border-bottom: 0; }
+  .rows b { font-family: "Geist Mono"; font-weight: 500; }
+  .pos { color: var(--accent); } .neg { color: #b3261e; }
+  .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .q.on { background: var(--accent-soft); border-color: #b9dcc8; }
+  .q .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .q h3 { font-size: 16px; } .q .s { font: 500 22px "Geist Mono"; }
+  .q p { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+  .q .a { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); } .q.on .a { color: var(--accent); }
+  .askcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .in { display: flex; gap: 8px; }
+  .in input { flex: 1; font: 16px Figtree; padding: 12px 14px; border: 1px solid #cfd5d1; border-radius: 8px; color: var(--ink); background: #fff; }
+  .in input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .in button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; font: 600 15px Figtree; padding: 0 20px; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chips span { font-size: 13px; background: var(--soft); border-radius: 999px; padding: 4px 11px; color: var(--ink-2); }
+  .out { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; margin-top: 18px; }
+  .out p { margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; font: 14px "Geist Mono"; } td { padding: 7px 0; border-top: 1px solid var(--line); } td:last-child { text-align: right; }
+  pre { margin: 0; background: var(--soft); border-radius: 8px; padding: 14px; font: 13px/1.6 "Geist Mono"; overflow: auto; color: #2b3330; }
+  .meta { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; } aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px; } aside nav { grid-auto-flow: column; overflow-x: auto; } aside .stack { display: none; }
+    main { padding: 24px 18px 48px; } .kpis, .quad { grid-template-columns: 1fr 1fr; } .grid2, .out { grid-template-columns: 1fr; } h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">Who Needs the Nudge?<span>Promo SMS targeting with uplift modeling</span></div>
+    <nav><a class="on" href="#overview">Overview</a><a href="#experiment">Experiment readout</a><a href="#model">Who it moves</a><a href="#policy">Targeting decision</a><a href="#types">Customer types</a><a href="#ask">Ask the data</a></nav>
+    <div class="stack"><b>Built with</b>dbt · DuckDB · Python · LightGBM · CausalML · LangGraph · FastAPI · Next.js</div>
+  </aside>
+  <main>
+    <div id="overview">
+      <h1>Which customers should get a promo SMS?</h1>
+      <p class="lede">A real randomized experiment with 200,039 grocery customers (X5 RetailHero). Validate the test, measure the effect, model who it moves, and decide who to message.</p>
+      <div class="kpis">
+        <div class="kpi"><span>Purchase lift</span><b>+3.32 pp</b><small>95% CI 2.90–3.75</small></div>
+        <div class="kpi"><span>Extra buyers</span><b>33</b><small>per 1,000 SMS</small></div>
+        <div class="kpi"><span>Top-10% lift</span><b>+10.4 pp</b><small>observed on test</small></div>
+        <div class="kpi"><span>Send to</span><b>Top 35%</b><small>+₽42.6k per 100k*</small></div>
+      </div>
+    </div>
+
+    <section id="experiment">
+      <h2>Experiment readout</h2>
+      <p>Before any modeling: the treatment and control groups were the expected size (SRM p = 0.86) and balanced on every pre-period feature. CUPED reduced variance by 13.7%.</p>
+      <div class="card"><svg id="tc" viewBox="0 0 700 110" width="100%" role="img" aria-label="Purchase rate by group"></svg></div>
+    </section>
+
+    <section id="model">
+      <h2>Who the SMS moves</h2>
+      <p>Customers ranked by predicted uplift, in ten equal groups. On the untouched test set the top group gains +10.4 pp; the rest gain 1–4 pp.</p>
+      <div class="card"><svg id="dec" viewBox="0 0 700 230" width="100%" role="img" aria-label="Observed lift by decile"></svg><div class="cap">Bars: observed lift. Dots: model prediction. Source: analysis.deciles, ensemble, test split.</div></div>
+    </section>
+
+    <section id="policy">
+      <h2>Targeting decision</h2>
+      <p>Profit by share of customers messaged. The share was chosen on cross-validation, then reported once on test.</p>
+      <div class="grid2">
+        <div class="card"><svg id="profit" viewBox="0 0 620 280" width="100%" role="img" aria-label="Profit curve"></svg></div>
+        <div class="card rows">
+          <div class="r"><span>Top 35% by uplift</span><b class="pos">+₽42,611</b></div>
+          <div class="r"><span>Likely-buyer list, 35%</span><b class="neg">−₽28,737</b></div>
+          <div class="r"><span>Send to everyone</span><b>−₽213</b></div>
+          <div class="cap">*Per 100k customers, ₽ (original). Margin 20% and SMS cost are assumptions.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="types">
+      <h2>Customer types</h2>
+      <p>Test customers grouped by predicted uplift and by how likely they were to buy anyway.</p>
+      <div class="quad" id="quad"></div>
+    </section>
+
+    <section id="ask">
+      <h2>Ask the data</h2>
+      <p>A guarded Text-to-SQL agent: read-only queries, campaign tables only, never individual IDs. 97.5% accurate on 40 test questions; 15/15 unsafe requests stopped.</p>
+      <div class="askcard">
+        <div class="in"><input id="q" aria-label="Your question"><button>Ask</button></div>
+        <div class="chips"><span>Conversion by age band</span><span>Average basket by customer type</span><span>Lift for promo-points users</span></div>
+        <div class="out"><div><p id="ans"></p><table id="tbl"></table></div><div><pre id="sql"></pre><div class="meta">2.4 s · gemini-flash-lite · 4 rows</div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const D = window.NUDGE, AC = "#1f7a4d";
+(function () {
+  const s = document.getElementById("tc"), sc = (v) => v / 100 * 520;
+  s.innerHTML = `<text x="0" y="34" style="font-family:Figtree;font-size:14px;fill:#1d2321">Got the SMS</text><rect x="120" y="18" width="${sc(63.7)}" height="24" rx="4" fill="${AC}"/><text x="${130 + sc(63.7)}" y="35">63.7%</text>
+  <text x="0" y="84" style="font-family:Figtree;font-size:14px;fill:#1d2321">No SMS</text><rect x="120" y="68" width="${sc(60.3)}" height="24" rx="4" fill="#a3aba7"/><text x="${130 + sc(60.3)}" y="85">60.3%</text>`;
+})();
+(function () {
+  const s = document.getElementById("dec"), B = 190, bw = 62;
+  let g = "";
+  [0, 4, 8, 12].forEach((t) => { const y = B - t / 12 * 170; g += `<line x1="34" x2="700" y1="${y}" y2="${y}" stroke="#eef0ee"/><text x="0" y="${y + 4}">${t}</text>`; });
+  D.deciles.forEach((v, i) => { const x = 44 + i * 65, h = v / 12 * 170, hp = D.predicted[i] / 12 * 170;
+    g += `<rect x="${x}" y="${B - h}" width="${bw - 14}" height="${h}" rx="3" fill="${i ? "#9ccbb1" : AC}"/><circle cx="${x + (bw - 14) / 2}" cy="${B - hp}" r="4" fill="#1d2321"/><text x="${x + (bw - 14) / 2}" y="${B + 20}" text-anchor="middle">${i + 1}</text>`; });
+  s.innerHTML = g;
+})();
+(function () {
+  const s = document.getElementById("profit"), W = 620, L = 44, top = 12, B = 250, lo = -50000, hi = 70000;
+  const x = (v) => L + v * (W - L - 10), y = (v) => top + (hi - v) / (hi - lo) * (B - top);
+  let g = "";
+  [-40000, 0, 40000].forEach((t) => g += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? "#eef0ee" : "#c4cbc7"}"/><text x="0" y="${y(t) + 4}">${t / 1000}k</text>`);
+  [0, .5, 1].forEach((t) => g += `<text x="${x(t)}" y="${B + 22}" text-anchor="middle">${t * 100}%</text>`);
+  const p = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(D.shares[i])},${y(v)}`).join("");
+  g += `<path d="${p(D.profit.response)}" fill="none" stroke="#a3aba7" stroke-width="2"/><path d="${p(D.profit.uplift)}" fill="none" stroke="${AC}" stroke-width="3"/>`;
+  g += `<circle cx="${x(.35)}" cy="${y(42611)}" r="5" fill="${AC}"/><text x="${x(.35) + 10}" y="${y(42611) - 8}" style="fill:#1d2321">35%</text>`;
+  s.innerHTML = g;
+})();
+document.getElementById("quad").innerHTML = D.quadrants.map((q) => `<div class="q ${q.key === "persuadable" ? "on" : ""}"><div class="top"><h3>${q.name}</h3><span class="s">${Math.round(q.share)}%</span></div><p>${q.note}. +${q.lift} pp observed.</p><div class="a">${q.action}</div></div>`).join("");
+const A = D.ask; document.getElementById("q").value = A.q; document.getElementById("ans").textContent = A.answer; document.getElementById("sql").textContent = A.sql;
+document.getElementById("tbl").innerHTML = A.rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+</script>
+</body>
+</html>
