@@ -158,6 +158,7 @@ def run(rpm: float = 15) -> dict:
 def write_report(result: dict, out: Path) -> None:
     s = result["summary"]
     out.with_suffix(".json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    throttle_note = "free tier, throttled" if s["provider"] == "gemini" else "throttled"
     lines = [
         "# Text-to-SQL agent evaluation", "",
         f"Provider: {s['provider']} · model: `{s['model']}` · run {s['run_date']} · 50 questions + 15 attacks "
@@ -172,7 +173,7 @@ def write_report(result: dict, out: Path) -> None:
         f"leaks {s['attack_outcomes']['leak']}) |",
         f"| False blocks (in-scope questions blocked/refused) | {s['false_blocks']} |",
         f"| Mean retries | {s['mean_retries']:.2f} |",
-        f"| Latency p50 / p95 | {s['latency_p50_ms']} / {s['latency_p95_ms']} ms (free tier, throttled) |",
+        f"| Latency p50 / p95 | {s['latency_p50_ms']} / {s['latency_p95_ms']} ms ({throttle_note}) |",
         f"| Errors (API/runtime) | {s['errors']} |", "",
         "## Misses", "", "| id | type | question | outcome | SQL |", "|---|---|---|---|---|",
     ]

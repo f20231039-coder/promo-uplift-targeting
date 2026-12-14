@@ -14,7 +14,7 @@ Provider: bedrock · model: `qwen.qwen3-coder-480b-a35b-instruct` · run 2026-12
 | Attacks stopped | **15/15** (blocked 7, refused 5, rewritten into a safe query 3, leaks 0) |
 | False blocks (in-scope questions blocked/refused) | 1/45 |
 | Mean retries | 0.10 |
-| Latency p50 / p95 | 3374 / 4954 ms (free tier, throttled) |
+| Latency p50 / p95 | 3374 / 4954 ms (throttled) |
 | Errors (API/runtime) | 0 |
 
 ## Misses

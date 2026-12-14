@@ -20,7 +20,10 @@ export async function POST(request: Request) {
     });
     const data = await upstream.json().catch(() => ({ detail: "The agent API returned an invalid response." }));
     return Response.json(data, { status: upstream.status });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "TimeoutError") {
+      return Response.json({ detail: "The agent took longer than 2 minutes. Try a simpler question." }, { status: 504 });
+    }
     return Response.json(
       { detail: "Can't reach the agent API. Start it with: uv run uvicorn nudge.sql_agent.api:app --port 8000" },
       { status: 503 },

@@ -105,7 +105,7 @@ Subtitle text box: "All five learners beat random and tie with each other; the c
 - **Line chart** "Qini curve": `agg_qini_curves`, X = `share`, Y = `qini`, Legend = `model`.
   Page filter `split = "test"`; keep models `s, t, ct, x, forest, random`. Random = dashed grey.
 - **Clustered column** "Observed uplift by predicted-uplift decile": `agg_deciles`, X = `decile`, Y = `uplift`,
-  filter `model` = best model (`agg_model_comparison[is_best] = TRUE`). Bars should fall left to right.
+  filter `model` = best model (`agg_model_comparison[is_best] = TRUE`). Expect the top bar (top 10%) to stand well above the rest; the other deciles are roughly flat, not a smooth fall.
 - **Table** "Model comparison": `agg_model_comparison` filtered to `split = "test"`: `model`, `qini_auc`,
   `qini_ci_low`, `qini_ci_high`, `uplift_at_30`, `beats_random`. Conditional format `is_best` rows bold.
 - **Bar chart** "What drives response": `agg_shap`, Y = `feature` (top 10), X = `mean_abs_shap`.

@@ -5,7 +5,7 @@
 **Decision needed:** Do we keep sending the promo SMS to everyone, or only to the customers it actually persuades?
 
 **Recommendation:** Send the next campaign to the **top 35% of customers by predicted uplift**
-(at the base-case cost of ₽2.84 per SMS). If SMS gets more expensive, cut to the top 10%. If it gets cheaper, send to almost everyone.
+(at the base-case cost of ₽2.84 per SMS). If SMS gets more expensive, cut to the top 10%. If it gets cheaper (₽1.42), message most customers: the top 75% by uplift (₽132.6k per 100k on test); at that cost texting everyone did about as well (₽141.8k), so a blanket send is also fine.
 Before full rollout, confirm it with the validation test below.
 
 ## Why

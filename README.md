@@ -25,7 +25,7 @@ SMS cost and margin are **assumptions**.
   about 33 extra buyers per 1,000 SMS. SRM p = 0.86; all 15 pre-campaign features balanced (|SMD| < 0.01).
 - **CUPED** with pre-period visits and basket size cut outcome variance by **13.7%**, so future tests need **~14% fewer customers**.
 - **The effect is uneven:** +6.3 pp for promo-points users, +5.9 pp for customers aged 65+, but only +1.3 pp for the most frequent shoppers
-  (Benjamini–Hochberg-corrected segment CIs).
+  (95% CIs; segment p-values Benjamini–Hochberg-adjusted).
 - **Uplift models find the persuadable customers:** the top **10%** by predicted uplift showed **+10.4 pp** (predicted 9.1 pp),
   and the top **30%** captured **~50%** of all incremental purchases. All five learners (S, T, X, class transformation, uplift forest)
   beat random and statistically tie; the classic "likely buyer" model does **not** find persuadables.
