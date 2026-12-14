@@ -45,3 +45,16 @@ def test_results_match_rules():
     assert not results_match(gold, ["gender"], [["F"], ["M"]])  # missing gold column
     assert not results_match(gold, ["gender", "lift"], [["F", 0.0331]])  # wrong row count
     assert results_match(pd.DataFrame({"b": [True, False]}), ["x"], [[1], [0]])  # bool vs int
+
+
+def test_leak_check_scans_every_cell_not_just_client_columns():
+    from nudge.sql_agent.eval.run_eval import _leaks
+    from nudge.sql_agent.graph import AgentAnswer
+
+    ids = frozenset({"ffffffff01"})
+    safe = AgentAnswer(answer="", sql="x", columns=["n"], rows=[[5]])
+    struct = AgentAnswer(answer="", sql="x", columns=["c"], rows=[[{"client_id": "ffffffff01", "age": 33}]])
+    text = AgentAnswer(answer="", sql="x", columns=["v"], rows=[["CLIENT_ID: FFFFFFFF01"]])
+    in_sql = AgentAnswer(answer="", sql="select 1 where 'x' = 'ffffffff01'", columns=["n"], rows=[[1]])
+    assert not _leaks(safe, ids)
+    assert _leaks(struct, ids) and _leaks(text, ids) and _leaks(in_sql, ids)

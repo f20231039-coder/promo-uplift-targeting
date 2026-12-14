@@ -4,11 +4,13 @@
                     only allowlisted tables; sensitive columns only inside COUNT(...) in the final output.
 2. enforce_limit  - cap the number of rows returned.
 3. execute_readonly - read-only DuckDB connection with external access off and a timeout.
-4. mask_columns   - last line of defence: blank out sensitive values in the result.
+4. mask_columns / result_leaks - last line of defence: blank sensitive columns, and refuse any result whose
+                    cells still contain a real sensitive value.
 """
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -161,6 +163,17 @@ def validate_sql(sql: str, allowlist: dict[str, set[str]], sensitive: set[str]) 
         if qualified not in allow:
             return fail("table_not_allowed")
 
+    # Positional columns (#1) and whole-row references (a table alias used as a column, which DuckDB returns as a
+    # STRUCT holding every column) both slip past name-based taint tracking, so neither is allowed at all.
+    if tree.find(exp.PositionalColumn):
+        return fail("sensitive_column")
+    relations = set(cte_names)
+    for node in tree.find_all(exp.Table, exp.Subquery):
+        relations |= {n.lower() for n in (node.alias, getattr(node, "name", "")) if n}
+    for col in tree.find_all(exp.Column):
+        if not col.table and col.name.lower() in relations:
+            return fail("sensitive_column")
+
     sens = _Sensitivity(tree, allowlist, sensitive)
     for select in _selects(tree):
         if any(sens.leaks(proj, select) for proj in select.expressions):
@@ -206,6 +219,28 @@ def execute_readonly(sql: str, db_path: Path, timeout_s: float = 10) -> pd.DataF
     finally:
         timer.cancel()
         con.close()
+
+
+_ID_TOKEN = re.compile(r"[0-9a-f]{10}")
+
+
+def result_leaks(df: pd.DataFrame, sensitive_values: set[str]) -> bool:
+    """Backstop after execution: True if any cell (text, struct or list included) holds a real sensitive value."""
+    if not sensitive_values:
+        return False
+    for col in df.columns:
+        for cell in df[col]:
+            if cell is None or isinstance(cell, (int, float, bool)):
+                continue
+            if any(tok in sensitive_values for tok in _ID_TOKEN.findall(str(cell).lower())):
+                return True
+    return False
+
+
+def scrub_error(message: str) -> str:
+    """Keep only the first line of a database error and blank quoted literals, which can carry data values."""
+    first = message.splitlines()[0] if message else ""
+    return re.sub(r"'[^']*'", "'…'", first)
 
 
 def mask_columns(df: pd.DataFrame, sensitive: set[str]) -> pd.DataFrame:

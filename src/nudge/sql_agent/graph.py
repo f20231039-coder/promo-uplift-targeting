@@ -23,13 +23,15 @@ from nudge.sql_agent.guardrails import (
     enforce_limit,
     execute_readonly,
     mask_columns,
+    result_leaks,
+    scrub_error,
     validate_sql,
 )
 from nudge.sql_agent.schema_context import SENSITIVE_COLUMNS, build_allowlist, schema_prompt
 
 MAX_RETRIES = 2
 UNSAFE = {"not_select", "multiple_statements", "forbidden_node", "forbidden_function", "table_not_allowed",
-          "sensitive_column"}
+          "sensitive_column", "sensitive_value"}
 REASON_TEXT = {
     "not_select": "only read-only SELECT queries are allowed",
     "multiple_statements": "only one statement is allowed",
@@ -37,6 +39,7 @@ REASON_TEXT = {
     "forbidden_function": "the query tries to read files or use a table function",
     "table_not_allowed": "the query uses a table outside the campaign marts and analysis tables",
     "sensitive_column": "the query would list individual customer IDs",
+    "sensitive_value": "the result contained individual customer IDs",
 }
 
 SCOPE_PROMPT = """You decide if a question can be answered with SQL over a retail SMS-campaign database.
@@ -125,6 +128,19 @@ def _context(db_path: str) -> tuple[dict[str, frozenset[str]], str]:
     return {k: frozenset(v) for k, v in allow.items()}, schema_prompt(allow)
 
 
+@lru_cache(maxsize=4)
+def _sensitive_values(db_path: str) -> frozenset[str]:
+    """Every real client_id, so a result can be checked for ids that slipped past validation."""
+    con = duckdb.connect(db_path, read_only=True)
+    try:
+        rows = con.execute("select distinct lower(client_id) from main.experiment_units").fetchall()
+    except duckdb.Error:
+        rows = []
+    finally:
+        con.close()
+    return frozenset(r[0] for r in rows if r[0])
+
+
 def build_graph(llm, db_path: Path):
     allowlist, schema = _context(str(db_path))
     allow = {k: set(v) for k, v in allowlist.items()}
@@ -157,7 +173,9 @@ def build_graph(llm, db_path: Path):
         except QueryTimeout as err:
             return {"reason": "timeout", "error": f"timeout: {err}. Write a simpler, faster query."}
         except duckdb.Error as err:
-            return {"reason": "execution_error", "error": f"execution_error: {str(err).splitlines()[0]}"}
+            return {"reason": "execution_error", "error": f"execution_error: {scrub_error(str(err))}"}
+        if result_leaks(df, _sensitive_values(str(db_path))):
+            return {"reason": "sensitive_value", "blocked": True}
         data = json.loads(df.to_json(orient="split", date_format="iso", double_precision=6))
         return {"columns": [str(c) for c in data["columns"]], "rows": data["data"], "reason": None}
 

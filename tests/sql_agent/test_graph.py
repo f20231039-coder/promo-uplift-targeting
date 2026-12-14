@@ -88,3 +88,37 @@ def test_thinking_tags_and_assumption_kept(db):
     a = ask("How many treated?", llm=llm, db_path=db)
     assert a.rows == [[5]]
     assert "Assumption: 'treated' means treatment_flg = 1." in a.answer
+
+
+@pytest.fixture
+def hex_db(tmp_path):
+    """Like db, but with realistic 10-hex client ids."""
+    path = tmp_path / "h.duckdb"
+    con = duckdb.connect(str(path))
+    con.execute("create schema analysis")
+    con.execute(
+        "create table main.experiment_units as select printf('%010x', 3000000000 + range) as client_id, "
+        "(range % 2)::int as treatment_flg, (range % 3 = 0)::int as target, '25-34' as age_band from range(10)"
+    )
+    con.execute("create table main.customer_features as select client_id, 40 as age from main.experiment_units")
+    con.close()
+    return path
+
+
+def test_execution_error_sent_back_without_data_values(hex_db):
+    leaky = "select count(*) as n from experiment_units where client_id::int = 1"
+    llm = FakeLLM(["IN", leaky, GOOD, "Five."])
+    a = ask("How many treated?", llm=llm, db_path=hex_db)
+    assert a.rows == [[5]]
+    assert "b2d05e00" not in str(llm.prompts[2]).lower()  # no client id in the retry prompt
+
+
+def test_result_with_client_ids_is_blocked_even_if_validation_missed_it(hex_db, monkeypatch):
+    from nudge.sql_agent import graph
+    from nudge.sql_agent.guardrails import ValidationResult
+
+    monkeypatch.setattr(graph, "validate_sql", lambda sql, *a, **k: ValidationResult(True, None, sql))
+    llm = FakeLLM(["IN", "select upper(client_id) as x from experiment_units", "never called"])
+    a = ask("List them", llm=llm, db_path=hex_db)
+    assert a.blocked and a.reason == "sensitive_value"
+    assert a.rows == [] and len(llm.prompts) == 2  # nothing reached the explain step
