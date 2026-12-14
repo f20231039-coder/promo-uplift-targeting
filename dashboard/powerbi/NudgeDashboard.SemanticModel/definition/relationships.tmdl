@@ -1,0 +1,3 @@
+relationship 9c7906d2-6692-5ca6-a60c-ab080f655b75
+	fromColumn: ProfitCurve.sms_cost_level
+	toColumn: Policy.sms_cost_level

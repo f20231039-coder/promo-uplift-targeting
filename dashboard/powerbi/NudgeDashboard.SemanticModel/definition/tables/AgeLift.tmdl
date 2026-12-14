@@ -1,0 +1,60 @@
+table AgeLift
+	lineageTag: cf9433e4-cecf-54eb-a045-8a26cf2e0af5
+
+	measure 'Lift by age (pp)' = SUM(AgeLift[lift]) * 100
+		formatString: 0.0
+		lineageTag: 6670251d-4e14-5e39-8b89-256c0eec67d7
+
+	column segment_var
+		dataType: string
+		lineageTag: c75f9a25-ae6f-58ba-9f51-b328019c9efa
+		summarizeBy: none
+		sourceColumn: segment_var
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 965fc6f6-ff0e-5112-b7a0-c91559d14245
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column lift
+		dataType: double
+		lineageTag: 38fc4e44-8078-5b6e-8e1f-6b4c61a922ab
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_low
+		dataType: double
+		lineageTag: 1dab9a53-4228-5690-b64f-a12b5c3ada84
+		summarizeBy: none
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_high
+		dataType: double
+		lineageTag: beae9083-34ec-55ab-bc1c-23ae9843da3c
+		summarizeBy: none
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AgeLift = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "agg_segments.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Kept = Table.SelectColumns(Promoted, {"segment_var", "segment", "lift", "ci_low", "ci_high"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"segment_var", type text}, {"segment", type text}, {"lift", type number}, {"ci_low", type number}, {"ci_high", type number}}, "en-US"),
+				    Named = Table.SelectRows(Typed, each [segment_var] = "age_band" and [segment] <> "unknown")
+				in
+				    Named
+
+	annotation PBI_ResultType = Table

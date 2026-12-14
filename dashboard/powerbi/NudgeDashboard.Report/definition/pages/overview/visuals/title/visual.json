@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "title",
+  "position": {
+    "x": 24,
+    "y": 12,
+    "z": 1,
+    "width": 900,
+    "height": 76,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Who Needs the Nudge?  ",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "20pt",
+                      "color": "#2B1D16"
+                    }
+                  },
+                  {
+                    "value": "Promo SMS targeting with uplift modeling",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#A4561F"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Real randomized experiment, 200,039 grocery customers (X5 RetailHero). Profit per 100k customers on the untouched test set, ₽ (original); margin 20% and SMS cost are assumptions.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#7A6556"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Mocha",
+  "dataColors": [
+    "#A4561F",
+    "#B9A593",
+    "#2B1D16",
+    "#E3C39F",
+    "#7A6556",
+    "#C98A55",
+    "#6E4A35",
+    "#D9B994"
+  ],
+  "background": "#F5EDE3",
+  "foreground": "#2B1D16",
+  "tableAccent": "#A4561F",
+  "good": "#A4561F",
+  "neutral": "#B9A593",
+  "bad": "#7A6556",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#2B1D16"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#5E4A3E"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5EDE3"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5EDE3"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

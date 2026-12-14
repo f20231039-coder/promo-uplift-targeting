@@ -1,0 +1,82 @@
+table Summary
+	lineageTag: 74eb91e9-e9a5-5a3a-8678-16d65306d06f
+
+	measure 'Lift (pp)' = MAX(Summary[ate]) * 100
+		formatString: +0.00" pp"
+		lineageTag: a5468e9d-2f18-59c5-a2f3-dce520c40aa4
+
+	measure 'Extra buyers per 1,000' = MAX(Summary[extra_buyers_per_1000])
+		formatString: 0
+		lineageTag: 3427d028-3da8-504c-bbeb-a93ef73821dd
+
+	measure 'Lift 95% CI' = FORMAT(MAX(Summary[ate_ci_low]) * 100, "0.00") & "–" & FORMAT(MAX(Summary[ate_ci_high]) * 100, "0.00") & " pp"
+		lineageTag: 44f43f6d-56eb-5c87-88ec-d70882a4a65c
+
+	column ate
+		dataType: double
+		lineageTag: 87ac28b9-a1fa-51ae-acbe-4f901ae1461e
+		summarizeBy: none
+		sourceColumn: ate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ate_ci_low
+		dataType: double
+		lineageTag: 622dc7e7-6a5f-5c2d-ad5c-60dfe4db1917
+		summarizeBy: none
+		sourceColumn: ate_ci_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column ate_ci_high
+		dataType: double
+		lineageTag: 5470c0a0-e8c9-54c2-ba63-78b983df2a6f
+		summarizeBy: none
+		sourceColumn: ate_ci_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column conv_t
+		dataType: double
+		lineageTag: 119d72db-cb26-58e8-a0ea-242a81cee428
+		summarizeBy: none
+		sourceColumn: conv_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column conv_c
+		dataType: double
+		lineageTag: c0352cd7-90a9-56fb-ba07-95eedfa05441
+		summarizeBy: none
+		sourceColumn: conv_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column extra_buyers_per_1000
+		dataType: double
+		lineageTag: aa4a91df-c24f-587a-953f-bac428441dce
+		summarizeBy: none
+		sourceColumn: extra_buyers_per_1000
+
+		annotation SummarizationSetBy = Automatic
+
+	column srm_p
+		dataType: double
+		lineageTag: 81327f30-5593-5885-900b-de4307bfa1a9
+		summarizeBy: none
+		sourceColumn: srm_p
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Summary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "agg_experiment_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Kept = Table.SelectColumns(Promoted, {"ate", "ate_ci_low", "ate_ci_high", "conv_t", "conv_c", "extra_buyers_per_1000", "srm_p"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"ate", type number}, {"ate_ci_low", type number}, {"ate_ci_high", type number}, {"conv_t", type number}, {"conv_c", type number}, {"extra_buyers_per_1000", type number}, {"srm_p", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

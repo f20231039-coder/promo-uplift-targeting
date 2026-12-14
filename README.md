@@ -14,6 +14,11 @@
 | **Four kinds of customer** | **How it's built** |
 | ![Customer types](docs/media/04-customers.png) | ![How it's built](docs/media/05-built.png) |
 
+**Power BI dashboard** (one page, SMS-cost slicer drives the profit curve and the recommendation):
+`dashboard/powerbi/NudgeDashboard.pbix`, generated as a Power BI project by `uv run python dashboard/powerbi/build_pbip.py`.
+
+![Power BI dashboard](docs/media/06-powerbi.jpg)
+
 A captioned demo video is recorded with `cd web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
 
 ## Key questions
