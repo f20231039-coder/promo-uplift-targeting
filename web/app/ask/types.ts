@@ -11,4 +11,6 @@ export interface AgentAnswer {
   retries: number;
   latency_ms: number;
   model: string;
+  provider?: string;
+  fallback?: boolean;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { AgentAnswer, Cell } from "../ask/types";
 import { agent } from "../data";
 
@@ -19,6 +19,13 @@ const EXAMPLE: AgentAnswer & { question: string } = {
   rows: [["sure_thing", 16797], ["persuadable", 11608], ["lost_cause", 10029], ["sleeping_dog", 1575]],
   blocked: false, refused: false, reason: null, retries: 0, latency_ms: 2400, model: "gemini-flash-lite",
 };
+
+type Choice = "auto" | "gemini" | "bedrock";
+const MODELS: { id: Choice; label: string; hint: string }[] = [
+  { id: "auto", label: "Auto", hint: "Gemini, with Bedrock as backup if Gemini fails" },
+  { id: "gemini", label: "Gemini", hint: "Gemini Flash-Lite · free tier" },
+  { id: "bedrock", label: "Bedrock", hint: "Qwen3-Coder 480B on Amazon Bedrock · paid per question" },
+];
 
 const KW = /\b(select|from|where|group by|order by|limit|case|when|then|else|end|as|and|or|not|in|on|join|left|round|avg|sum|filter|count|distinct|with|having|over|partition by)\b/gi;
 
@@ -86,6 +93,18 @@ export function AskCard() {
   const [isExample, setIsExample] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [choice, setChoice] = useState<Choice>("auto");
+  const [available, setAvailable] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/models")
+      .then((r) => r.json())
+      .then((d) => { if (live) setAvailable(Array.isArray(d.providers) ? d.providers : []); })
+      .catch(() => { if (live) setAvailable([]); });
+    return () => { live = false; };
+  }, []);
+  const usable = (id: Choice) => id === "auto" || available === null || available.includes(id);
 
   async function submit(q: string) {
     const trimmed = q.trim();
@@ -97,7 +116,7 @@ export function AskCard() {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, model: choice }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -123,8 +142,17 @@ export function AskCard() {
     <section className="askcard card" id="ask" aria-labelledby="ask-title">
       <div className="askhead">
         <h2 id="ask-title">Ask the data</h2>
-        <span>Plain English → checked, read-only SQL · {agent.accuracy}% accurate · {agent.attacks} unsafe requests stopped</span>
+        <div className="modelpick" role="radiogroup" aria-label="Language model">
+          <span className="mlabel">Model</span>
+          {MODELS.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={choice === m.id}
+              className={choice === m.id ? "on" : ""} disabled={!usable(m.id) || loading} onClick={() => setChoice(m.id)}>
+              {m.label}{m.id === "gemini" && <small>free</small>}{m.id === "bedrock" && <small>paid</small>}
+            </button>
+          ))}
+        </div>
       </div>
+      <p className="askstats">Plain English → checked, read-only SQL · {agent.accuracy}% accurate · {agent.attacks} unsafe requests stopped · {MODELS.find((m) => m.id === choice)?.hint}</p>
 
       <form className="searchbox" onSubmit={onSubmit} role="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -147,6 +175,9 @@ export function AskCard() {
       <div className={`answer ${loading ? "loading" : ""}`} aria-live="polite" aria-busy={loading}>
         <div>
           {error && <div role="alert" className="notice err"><b>Couldn&apos;t get an answer.</b> {error}</div>}
+          {r.fallback && !loading && (
+            <div role="status" className="notice"><b>Gemini didn&apos;t respond,</b> so Bedrock answered this one.</div>
+          )}
           {(r.blocked || r.refused) && (
             <div role="status" className="notice" data-testid="banner">
               <b>{r.blocked ? "Blocked by a safety rule" : "Out of scope"}</b>

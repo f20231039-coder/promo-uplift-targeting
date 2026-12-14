@@ -63,9 +63,17 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.03em; text-wrap: ba
 
 /* ask card */
 .askcard { margin-top: 28px; scroll-margin-top: 24px; }
-.askhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.askhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .askhead h2 { font: 700 16px var(--display); letter-spacing: -0.01em; }
-.askhead span { font-size: 13px; color: var(--ink-3); text-align: right; }
+.askstats { font-size: 13px; color: var(--ink-3); margin: -8px 0 12px; }
+.modelpick { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; }
+.modelpick .mlabel { font-size: 12px; color: var(--ink-3); padding: 0 6px 0 8px; }
+.modelpick button { font: 500 13px var(--body); color: var(--ink-2); background: transparent; border: 0; border-radius: 999px; padding: 4px 11px; cursor: pointer; display: inline-flex; gap: 5px; align-items: baseline; }
+.modelpick button small { font-size: 11px; color: var(--ink-3); }
+.modelpick button.on { background: var(--ink); color: var(--bg); }
+.modelpick button.on small { color: var(--soft); }
+.modelpick button:hover:not(.on):not(:disabled) { color: var(--accent); }
+.modelpick button:disabled { opacity: 0.4; cursor: default; }
 .searchbox { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--rule); border-radius: 14px; padding: 6px 6px 6px 14px; color: var(--ink-3); }
 .searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(164, 86, 31, 0.12); }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: transparent; font: 14px var(--body); color: var(--ink); padding: 8px 0; }
@@ -170,8 +178,8 @@ pre.sql .k { color: var(--accent); font-weight: 500; }
   .top nav { display: none; }
   .herogrid, .answer, .figs, .twocol { grid-template-columns: 1fr; gap: 24px; }
   .typecards, .built { grid-template-columns: 1fr 1fr; }
-  .askhead { flex-direction: column; gap: 2px; }
-  .askhead span { text-align: left; }
+  .askhead { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .askstats { margin-top: 0; }
   .sec { padding-top: 64px; }
 }
 @media (max-width: 480px) {

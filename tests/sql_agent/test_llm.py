@@ -50,3 +50,32 @@ def test_gemini_preferred_over_bedrock_when_both_keys(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "g")
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "b")
     assert llm_mod.choose_provider() == "gemini"
+
+
+def test_provider_override_picks_bedrock_even_when_gemini_is_default(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "b")
+    m = llm_mod.get_llm("bedrock")
+    assert "bedrock-mantle" in str(m.openai_api_base)
+    assert llm_mod.model_name(m) == llm_mod.DEFAULT_BEDROCK_MODEL
+
+
+def test_model_override_env_does_not_leak_into_other_provider(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "b")
+    monkeypatch.setenv("NUDGE_LLM_MODEL", "gemini-something")
+    assert llm_mod.model_name(llm_mod.get_llm()) == "gemini-something"
+    assert llm_mod.model_name(llm_mod.get_llm("bedrock")) == llm_mod.DEFAULT_BEDROCK_MODEL
+
+
+def test_available_providers_lists_only_those_with_keys(monkeypatch):
+    assert llm_mod.available_providers() == []
+    monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "b")
+    assert llm_mod.available_providers() == ["bedrock"]
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert llm_mod.available_providers() == ["gemini", "bedrock"]
+
+
+def test_fewer_retries_can_be_requested(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert llm_mod.get_llm("gemini", max_retries=1).max_retries == 1

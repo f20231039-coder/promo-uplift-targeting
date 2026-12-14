@@ -50,13 +50,25 @@ def choose_provider() -> str:
     return "ollama"
 
 
-def get_llm():
-    provider = choose_provider()
+PROVIDER_KEYS = {"gemini": "GEMINI_API_KEY", "bedrock": "AWS_BEARER_TOKEN_BEDROCK"}  # hosted models the page offers
+
+
+def available_providers() -> list[str]:
+    """Hosted providers whose key is set, in preference order (free Gemini first)."""
+    _load_dotenv()
+    return [p for p, key in PROVIDER_KEYS.items() if os.environ.get(key)]
+
+
+def get_llm(provider: str | None = None, max_retries: int = 6):
+    """Chat model for `provider` (default: choose_provider()). NUDGE_LLM_MODEL only overrides the default provider."""
+    override = None if provider else os.environ.get("NUDGE_LLM_MODEL")
+    provider = provider or choose_provider()
+    _load_dotenv()
     if provider == "ollama":
         from langchain_ollama import ChatOllama
 
         return ChatOllama(
-            model=os.environ.get("NUDGE_LLM_MODEL", DEFAULT_OLLAMA_MODEL),
+            model=override or DEFAULT_OLLAMA_MODEL,
             temperature=0,
             reasoning=False,  # no hidden chain-of-thought: faster, and the SQL is what we show
             num_ctx=8192,
@@ -74,11 +86,11 @@ def get_llm():
         else:
             model, base_url, key = "", os.environ["NUDGE_LLM_BASE_URL"], "NUDGE_LLM_API_KEY"
         return ChatOpenAI(
-            model=os.environ.get("NUDGE_LLM_MODEL") or model,
+            model=override or model,
             base_url=base_url,
             api_key=os.environ[key],
             temperature=0,
-            max_retries=6,  # free tiers rate-limit (HTTP 429); back off and retry
+            max_retries=max_retries,  # free tiers rate-limit (HTTP 429); back off and retry
             timeout=60,
         )
     raise ValueError(f"unknown NUDGE_LLM_PROVIDER: {provider}")
