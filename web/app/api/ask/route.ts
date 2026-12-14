@@ -1,5 +1,6 @@
 // Proxies the browser's question to the Python agent API (FastAPI), so the page never talks to it directly.
-const API_URL = process.env.NUDGE_API_URL ?? "http://localhost:8000";
+// 127.0.0.1, not localhost: Node may resolve localhost to ::1 while uvicorn listens on IPv4 only.
+const API_URL = process.env.NUDGE_API_URL ?? "http://127.0.0.1:8000";
 
 export async function POST(request: Request) {
   let body: unknown;
