@@ -6,6 +6,16 @@
 
 **Data:** X5 RetailHero, released by X5 Group (a large Russian grocery retailer that also runs online grocery and fast-delivery services) for a 2019 public uplift-modeling competition. It contains a real randomized advertising-SMS experiment: 200,039 labeled customers split ~50/50 into treatment and control, plus 400k customer profiles, 45.8M rows of pre-campaign purchase history and a 43k-item product catalog.
 
+![The story page: headline result, key numbers and the Ask card](docs/media/01-hero.png)
+
+| Ask the data (live agent) | The decision |
+|---|---|
+| ![Ask the data](docs/media/02-ask.png) | ![Profit by share messaged](docs/media/03-decision.png) |
+| **Four kinds of customer** | **How it's built** |
+| ![Customer types](docs/media/04-customers.png) | ![How it's built](docs/media/05-built.png) |
+
+A captioned demo video is recorded with `cd web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
+
 ## Key questions
 1. Did the campaign work overall, and was the experiment run correctly?
 2. Which customers does the promo actually persuade, which would buy anyway, and which does it put off?
@@ -14,7 +24,7 @@
 5. **Ask the campaign data (optional add-on):** can a marketing manager ask questions in plain English and get correct, safe SQL answers?
 
 ## Add-on: "Ask the campaign data" (Text-to-SQL agent with guardrails)
-A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection with file access off, SQL parser check (SELECT only), table allowlist, a rule that customer IDs can only be counted, automatic row limit and timeout, output masking, bounded self-correction (max 2 retries) and injection tests. Measured on 50 hand-written questions with known answers plus 15 attacks. LLM: Gemini free tier by default (key in a git-ignored `.env`, see `.env.example`); local Ollama or Amazon Bedrock also supported. Run `make ask` and open http://localhost:3000/ask.
+A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection with file access off, SQL parser check (SELECT only), table allowlist, a rule that customer IDs can only be counted, automatic row limit and timeout, output masking, bounded self-correction (max 2 retries) and injection tests. Measured on 50 hand-written questions with known answers plus 15 attacks. LLM: Gemini free tier by default (key in a git-ignored `.env`, see `.env.example`); local Ollama or Amazon Bedrock also supported. Run `make ask` and open http://localhost:3000. The page lets you pick the model per question: **Auto** (free Gemini, switching to the paid Bedrock model only if Gemini fails), Gemini, or Bedrock.
 
 ## Results
 All numbers come from the pipeline (`analysis.*` tables). Model and targeting choices were made by cross-validation on

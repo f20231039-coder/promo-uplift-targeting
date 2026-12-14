@@ -24,3 +24,7 @@ __pycache__/
 
 # design tool scratch (decision pages, review captures)
 .impeccable/
+
+# demo video is large; share it outside git (screenshots in docs/media are committed)
+docs/media/demo.webm
+docs/media/_raw/

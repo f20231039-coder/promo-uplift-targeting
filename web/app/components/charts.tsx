@@ -23,7 +23,9 @@ function useReveal<T extends Element>() {
 }
 
 function Tip({ x, y, children }: { x: number; y: number; children: ReactNode }) {
-  return <div className="tip" style={{ left: `${x}%`, top: `${y}%` }}>{children}</div>;
+  // keep the tooltip inside the chart: anchor its edge instead of its centre near the sides
+  const shift = x > 78 ? "-100%" : x < 22 ? "0%" : "-50%";
+  return <div className="tip" style={{ left: `${x}%`, top: `${y}%`, transform: `translate(${shift}, calc(-100% - 12px))` }}>{children}</div>;
 }
 
 export function ProfitChart({ height = 340 }: { height?: number }) {
