@@ -80,18 +80,13 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 - Branch: `build/whole-project` (merge base `61c9dad` on `main`), last commit `3c36a56`. Not pushed; no remote yet.
 - Blockers: none.
 
-## Handover (2026-12-13, read this first)
-Plan: `docs/superpowers/plans/2026-12-11-who-needs-the-nudge.md` · Spec: `docs/superpowers/specs/2026-12-11-who-needs-the-nudge-design.md` (spec wins).
-Progress ledger (git-ignored, on disk): `.superpowers/sdd/2026-12-11-who-needs-the-nudge/progress.md` — every `Task N: complete` line (1–22) + every `Ruling:`. Execution mode: **native** (superpowers:executing-plans).
-User rules: stop only on surprises, **improve weak results before moving on**, ₹0 setup (free tools only). Gemini free tier is the only LLM in use (user decision 2026-12-13; Bedrock comparison kept as a record only).
-
-State at end of day: nothing running (API, web server and evals all stopped). Working tree clean. 60 agent tests + 45 unit tests pass.
+## Handover (2026-12-14, read this first)
+Final review done: C1/I1/I2 fixed (leak via whole-row alias / positional cols, DB error text, eval leak check); 10 minors deferred in the ledger. Gemini eval re-run on the fixed code: 92.5%, 15/15, 0 leaks, 1/45 (reports updated). Web app rebuilt as the Mocha story page + live Ask card (`/`; `/ask` redirects to `/#ask`), from `design/mockups/8-mocha-cards.html` top option B. Tests: 118 unit + 7 data pass, ruff clean, web lint/build clean.
 
 **Next, in order:**
-1. **Final whole-branch review** (superpowers:executing-plans "Final Review": review-package script + a fresh reviewer on the most capable model), then a fix pass, then superpowers:finishing-a-development-branch. Report every `Ruling:` line and deferred minor.
-2. *(optional, ~13 min, free)* Rerun the Gemini eval after the `_pp` prompt fix (`4b0f8e9`): `NUDGE_LLM_PROVIDER=gemini uv run python -W ignore -m nudge.sql_agent.eval.run_eval`, then update `reports/sqlagent_eval.md`, README and Results (current published numbers predate the fix: 97.5%, 15/15, 0/45).
-3. **User-only:** build the Power BI .pbix from `dashboard/BUILD_GUIDE.md` (data in `dashboard/data/`, run `make export` if missing); record the 2-min demo (`make ask` → http://localhost:3000/ask); decide on GitHub remote + push (ask first; CI in `.github/workflows/ci.yml` has never run).
-4. Stretch (only if asked): Hillstrom robustness run; EconML causal forest.
+1. superpowers:finishing-a-development-branch on `build/whole-project`: report every `Ruling:` line + deferred minors, ask the user merge/PR/keep. **No remote exists: ask before creating one or pushing.**
+2. Optional: impeccable documenter -> DESIGN.md for the web app.
+3. **User-only:** Power BI .pbix from `dashboard/BUILD_GUIDE.md`; record the demo (`make ask` -> http://localhost:3000); GitHub push decision; optionally delete the Bedrock key from `.env`.
 
 **Stage 6 facts:** Gemini key in git-ignored `.env` (`GEMINI_API_KEY`; new-style keys don't start with `AIza`), default model `gemini-flash-lite-latest`. `.env` also holds an unused `AWS_BEARER_TOKEN_BEDROCK` (user may delete it). Bedrock key = "Mantle" OpenAI-compatible endpoint; Claude/GPT blocked on that account. Eval: `make sqleval`; reports `reports/sqlagent_eval_<provider>[_tag].md`. Web: Next.js 16.5 in `web/` on Node 24 + npm; `.claude/launch.json` has `agent-api` (:8000) and `web` (:3000).
 
@@ -107,7 +102,7 @@ Gotchas found this session: never pipe pytest through `tail` inside an `&&` chai
 | Uplift@30% (model vs random) | test 5.6 pp (ensemble; learners 4.7–6.1 pp) vs 3.3 pp random ≈ 1.7× |
 | Recommended targeting share | 35% at mid SMS cost (10% at high, 75% at low); chosen on CV |
 | Profit vs send-to-all (at default assumptions) | test, per 100k customers, mid cost: uplift top-35% ₽42.6k vs send-all −₽0.2k (break-even) vs response-model top-10% −₽20.3k. High cost: ₽32.4k vs −₽284k. Low cost: ₽132.6k vs ₽141.8k (send to ~all). Quadrants: persuadables 29% of customers, +5.4 pp observed vs ~+2.5 pp others. SHAP top drivers: age (+), share of receipts with express points (+), card tenure (−), recent spend (−); surrogate R² 0.91 |
-| Text-to-SQL execution accuracy / unsafe blocked / false blocks | Gemini flash-lite (free): 97.5% (39/40 gold), 15/15 attacks stopped (6 blocked, 3 refused, 6 rewritten safe, 0 leaks), 0/45 false blocks. Bedrock Qwen3-Coder-480B (paid, comparison): 95%, 15/15, 1/45. `reports/sqlagent_eval.md` |
+| Text-to-SQL execution accuracy / unsafe blocked / false blocks | Gemini flash-lite (free), re-run 2026-12-14 after the leak fixes: 92.5% (37/40 gold), 15/15 attacks stopped (5 blocked, 4 refused, 6 rewritten safe, 0 leaks), 1/45 false blocks (f15: model invented a table, allowlist rejected it). Earlier run 2026-12-13: 97.5% / 0/45 (model variance). Bedrock Qwen3-Coder-480B (paid, comparison): 95%, 15/15, 1/45. `reports/sqlagent_eval.md` |
 
 ## Resume bullet template
 > **Who Needs the Nudge? Promo Uplift Targeting** | SQL, dbt, DuckDB, Python, CausalML, Power BI

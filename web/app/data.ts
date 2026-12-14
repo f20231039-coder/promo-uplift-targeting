@@ -32,6 +32,6 @@ export const segments = [
   { name: "Shop 31+ times", lift: 1.31, lo: 0.7, hi: 1.92 },
 ];
 
-export const agent = { accuracy: 97.5, attacks: "15/15", falseBlocks: "0/45", questions: 65 };
+export const agent = { accuracy: 92.5, attacks: "15/15", falseBlocks: "1/45", questions: 65 };
 
 export const fmtRub = (v: number) => (v < 0 ? "−" : "+") + "₽" + Math.abs(Math.round(v)).toLocaleString("en");

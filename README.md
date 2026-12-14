@@ -35,7 +35,7 @@ SMS cost and margin are **assumptions**.
 - **No evidence the SMS puts anyone off:** even the model's predicted "sleeping dogs" bought more when messaged.
 - **Next test:** policy-top-35% vs random-35% vs no SMS needs ~129k customers per arm with CUPED
   ([plan](reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
-- **Text-to-SQL agent (add-on):** **97.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped, 0 false blocks, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](reports/sqlagent_eval.md)).
+- **Text-to-SQL agent (add-on):** **92.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped with 0 leaks, 1 false block in 45, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](reports/sqlagent_eval.md)).
 
 Read the one-page **[decision memo](reports/decision_memo.md)** ([PDF](reports/decision_memo.pdf)),
 the notebooks ([EDA](notebooks/01_eda.ipynb) · [readout](notebooks/02_experiment_readout.ipynb) ·
