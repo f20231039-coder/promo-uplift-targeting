@@ -6,7 +6,7 @@
 <title>8 · Mocha with cards — Who Needs the Nudge?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800;900&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>document.documentElement.dataset.theme = "mocha";</script>
+<script>document.documentElement.dataset.theme = "mocha"; document.documentElement.dataset.top = new URLSearchParams(location.search).get("top") || "a";</script>
 <style>
   /* two palettes on one layout */
   :root[data-theme="mocha"] {
@@ -24,7 +24,7 @@
   body { margin: 0; font: 15.5px/1.6 Onest, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--soft); color: var(--ink); }
   h1, h2 { font-family: "Schibsted Grotesk", sans-serif; margin: 0; letter-spacing: -.03em; text-wrap: balance; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   .mono { font-family: "JetBrains Mono", monospace; }
 
   /* top line */
@@ -158,6 +158,25 @@
   .askcard pre.sql { font-size: 12.5px; }
   @media (max-width: 980px) { .searchbox { flex-wrap: wrap; } .searchbox .chips.inline { order: 3; width: 100%; flex-wrap: wrap; padding: 4px 0 4px; } }
   @media (max-width: 860px) { .herogrid, .askcard .answer { grid-template-columns: 1fr; } .askhead { flex-direction: column; gap: 2px; } .askhead span { text-align: left; } }
+  .hero { display: none; } html[data-top="a"] .hero-a, html[data-top="b"] .hero-b, html[data-top="c"] .hero-c { display: grid; }
+  .hero-a { text-align: center; justify-items: center; padding-top: 24px; }
+  .hero-a h1 { max-width: 26ch; font-size: clamp(28px, 3vw, 40px); margin-left: auto; margin-right: auto; }
+  .hero-a .sub { margin-left: auto; margin-right: auto; max-width: 60ch; }
+  .stats-inline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin-top: 32px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .stats-inline div { padding: 16px 12px; font-size: 13px; color: var(--ink-3); } .stats-inline div + div { border-left: 1px solid var(--rule); }
+  .stats-inline b { display: block; font: 800 24px/1.1 "Schibsted Grotesk"; color: var(--ink); letter-spacing: -.02em; margin-bottom: 4px; }
+  .stats-inline div:first-child b { color: var(--accent); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { background: #fbf6ef; border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; }
+  .tile b { display: block; font: 800 26px/1 "Schibsted Grotesk"; letter-spacing: -.03em; }
+  .tile span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 8px; } .tile small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .tile.hot { background: var(--accent); border-color: var(--accent); color: #fff; } .tile.hot span, .tile.hot small { color: #fff; }
+  .preview { padding: 16px 18px; }
+  html[data-top="a"] .kpis, html[data-top="b"] .kpis { display: none; }
+  .topswitch { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; gap: 4px; align-items: center; background: var(--ink); color: var(--bg); padding: 6px 6px 6px 12px; border-radius: 999px; font: 600 13px Onest; box-shadow: 0 6px 20px rgba(43,29,22,.25); }
+  .topswitch a { color: var(--bg); text-decoration: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; }
+  .topswitch a.on { background: var(--bg); color: var(--ink); }
+  @media (max-width: 860px) { .stats-inline { grid-template-columns: 1fr 1fr; } .stats-inline div:nth-child(3) { border-left: 0; } .stats-inline div:nth-child(n+3) { border-top: 1px solid var(--rule); } }
   .open { padding-top: 48px; }
   .open h1 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; font-weight: 800; max-width: 24ch; margin-top: 12px; }
   .open .sub { font-size: 15.5px; margin-top: 12px; max-width: 48ch; }
@@ -195,6 +214,7 @@
 <script src="v6.js"></script>
 </head>
 <body>
+<nav class="topswitch" aria-label="Top section option">Top<a href="?top=a" id="ts-a">A</a><a href="?top=b" id="ts-b">B</a><a href="?top=c" id="ts-c">C</a></nav>
 <div class="wrap">
   <header class="top">
     <b>Who Needs the Nudge?</b>
@@ -203,18 +223,29 @@
   </header>
 
   <section class="open">
-    <div class="herogrid">
-      <div>
-        <span class="eyebrowless">Uplift modeling · real randomized experiment</span>
-        <h1>A promo SMS lifted sales <span class="hl">+3.32&nbsp;pp</span>. Half of that came from 30% of customers.</h1>
-        <p class="sub">200,039 grocery customers, half sent a promo SMS at random. I measured the effect, found who it moves, and turned it into a costed targeting decision.</p>
-        <div class="herobtns"><a class="btn dark" href="#decision">See the decision</a><a class="btn light" href="#built">How it's built</a></div>
+    <div class="hero hero-a">
+      <span class="eyebrowless">Uplift modeling · real randomized experiment</span>
+      <h1>A promo SMS lifted sales <span class="hl">+3.32&nbsp;pp</span>. Half of that came from 30% of customers.</h1>
+      <p class="sub">200,039 grocery customers, half sent a promo SMS at random. I measured the effect, found who it moves, and turned it into a costed targeting decision.</p>
+      <div class="stats-inline"><div><b>+3.32 pp</b>lift from the SMS</div><div><b>200,039</b>customers, random split</div><div><b>+₽42.6k</b>by messaging the top 35%</div><div><b>15/15</b>unsafe AI requests stopped</div></div>
+    </div>
+
+    <div class="hero hero-b herogrid">
+      <div><span class="eyebrowless">Uplift modeling · real randomized experiment</span><h1>A promo SMS lifted sales <span class="hl">+3.32&nbsp;pp</span>. Half of that came from 30% of customers.</h1><p class="sub">200,039 grocery customers, half sent a promo SMS at random. I measured the effect, found who it moves, and turned it into a costed targeting decision.</p><div class="herobtns"><a class="btn dark" href="#decision">See the decision</a><a class="btn light" href="#built">How it's built</a></div></div>
+      <div class="tiles">
+        <div class="tile hot"><b>+3.32 pp</b><span>lift from the SMS</span><small>95% CI 2.90–3.75</small></div>
+        <div class="tile"><b>33</b><span>extra buyers per 1,000 texts</span><small>63.7% vs 60.3% bought</small></div>
+        <div class="tile"><b>+₽42.6k</b><span>profit, top 35% by uplift</span><small>per 100k customers · ₽ (original)</small></div>
+        <div class="tile"><b>−₽213</b><span>if you text everyone</span><small>same assumptions</small></div>
       </div>
-      <div class="vs card">
-        <div class="vshead"><b>Bought something in the campaign window</b><span>randomized</span></div>
-        <div class="vsrow"><span>Got the SMS</span><div class="track"><i style="width:63.7%;background:var(--accent)"></i></div><b>63.7%</b></div>
-        <div class="vsrow"><span>No SMS</span><div class="track"><i style="width:60.3%;background:var(--muted)"></i></div><b>60.3%</b></div>
-        <div class="vsfoot"><div><b>+3.32 pp</b>difference</div><div><b>2.90–3.75</b>95% CI</div><div><b>33</b>extra buyers / 1,000</div></div>
+    </div>
+
+    <div class="hero hero-c herogrid">
+      <div><span class="eyebrowless">Uplift modeling · real randomized experiment</span><h1>A promo SMS lifted sales <span class="hl">+3.32&nbsp;pp</span>. Half of that came from 30% of customers.</h1><p class="sub">200,039 grocery customers, half sent a promo SMS at random. I measured the effect, found who it moves, and turned it into a costed targeting decision.</p><div class="herobtns"><a class="btn dark" href="#decision">See the decision</a><a class="btn light" href="#built">How it's built</a></div></div>
+      <div class="card preview">
+        <div class="vshead"><b>Profit by share of customers messaged</b><span>₽ (original), test set</span></div>
+        <div class="chart" id="profit-mini"></div>
+        <div class="vsfoot"><div><b>+₽42.6k</b>top 35% by uplift</div><div><b>−₽213</b>text everyone</div><div><b>−₽28.7k</b>"likely buyers" list</div></div>
       </div>
     </div>
 
@@ -299,6 +330,8 @@
 <script>
   let io2;
   V6.ask(document.getElementById("asktool"));
+  document.getElementById("ts-" + document.documentElement.dataset.top)?.classList.add("on");
+  if (document.documentElement.dataset.top === "c") V6.profit(document.getElementById("profit-mini"), { height: 200 });
   V6.profit(document.getElementById("profit"), { height: 340 });
   V6.deciles(document.getElementById("deciles"));
   const D = window.NUDGE, order = ["persuadable", "sure_thing", "lost_cause", "sleeping_dog"], by = Object.fromEntries(D.quadrants.map((q) => [q.key, q]));
