@@ -31,7 +31,7 @@ a { color: var(--coral-deep); }
 .kpi .v { font: 700 34px/1.05 "Bricolage Grotesque"; letter-spacing: -.03em; }
 .kpi .l { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
 .kpi.hot { background: var(--coral); border-color: var(--coral); color: #fff; }
-.kpi.hot .v { color: #fff; } .kpi.hot .l { color: #fff4ef; }
+.kpi.hot .v { color: #fff; } .kpi.hot .l { color: #ffffff; }
 .kpi .ico { position: absolute; right: 14px; top: 14px; opacity: .9; }
 
 /* cards & sections */
@@ -40,7 +40,7 @@ a { color: var(--coral-deep); }
 .sec-h { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
 .sec-h h2 { font-size: 40px; line-height: 1.05; font-weight: 700; max-width: 18ch; }
 .sec-h p { margin: 0; color: var(--ink-2); max-width: 38ch; font-size: 17px; }
-.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--coral-deep); background: var(--peach); border-radius: 999px; padding: 4px 12px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #a8331d; background: #fff; border-radius: 999px; padding: 4px 12px; }
 .note { font-size: 13px; color: var(--ink-3); margin-top: 12px; }
 
 /* charts */
@@ -70,7 +70,7 @@ a { color: var(--coral-deep); }
 .cell p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 .cell .act { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--peach); color: var(--ink-2); align-self: flex-start; margin-top: 12px; }
 .cell.go { background: var(--coral); border-color: var(--coral); color: #fff; }
-.cell.go h3, .cell.go .pct { color: #fff; } .cell.go p { color: #fff4ef; } .cell.go .act { background: #fff; color: var(--coral-deep); }
+.cell.go h3, .cell.go .pct { color: #fff; } .cell.go p { color: #ffffff; } .cell.go .act { background: #fff; color: var(--coral-deep); }
 .axes { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-top: 8px; }
 
 /* ask */

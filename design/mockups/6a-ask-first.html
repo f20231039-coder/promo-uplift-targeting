@@ -18,8 +18,8 @@
   .proof { display: flex; gap: 22px; margin-top: 28px; flex-wrap: wrap; }
   .proof div { font-size: 14px; color: var(--ink-2); } .proof b { display: block; font: 700 22px "Bricolage Grotesque"; color: var(--ink); }
   .built { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .built .card { padding: 20px; } .built h3 { font-size: 17px; margin: 12px 0 4px; } .built p { margin: 0; font-size: 14px; color: var(--ink-2); }
-  .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--peach); display: grid; place-items: center; }
+  .built .card { padding: 20px; } .built .card { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; } .built h3 { font-size: 17px; margin: 0; } .built p { grid-column: 1 / -1; margin-top: 8px !important; } .built p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .ic { display: grid; place-items: center; }
   .two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
   @media (max-width: 900px) { .hero-grid, .two { grid-template-columns: 1fr; } .built { grid-template-columns: 1fr 1fr; } }
 </style>
