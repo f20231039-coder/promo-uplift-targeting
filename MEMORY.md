@@ -83,10 +83,12 @@ Analyze X5's real randomized promo-SMS experiment, validate it, find which custo
 ## Handover (2026-12-14, read this first)
 Final review done: C1/I1/I2 fixed (leak via whole-row alias / positional cols, DB error text, eval leak check); 10 minors deferred in the ledger. Gemini eval re-run on the fixed code: 92.5%, 15/15, 0 leaks, 1/45 (reports updated). Web app rebuilt as the Mocha story page + live Ask card (`/`; `/ask` redirects to `/#ask`), from `design/mockups/8-mocha-cards.html` top option B. Tests: 118 unit + 7 data pass, ruff clean, web lint/build clean.
 
-**Next, in order:**
-1. superpowers:finishing-a-development-branch on `build/whole-project`: report every `Ruling:` line + deferred minors, ask the user merge/PR/keep. **No remote exists: ask before creating one or pushing.**
+**Status:** branch `build/whole-project` merged into `main` locally (fast-forward, 2026-12-14) and deleted; 125 tests + web build pass on `main`. Deferred minors fixed except 5 (EXCLUDE/FILTER false blocks, BUILD_GUIDE page-split filter, API model field, ensemble CV optimism disclosure, EDA txn grouping), all in the ledger.
+
+**Next:**
+1. Decide whether to upload to GitHub (user wants to think about it; no remote exists — ask before creating one or pushing; pick public/private).
 2. Optional: impeccable documenter -> DESIGN.md for the web app.
-3. **User-only:** Power BI .pbix from `dashboard/BUILD_GUIDE.md`; record the demo (`make ask` -> http://localhost:3000); GitHub push decision; optionally delete the Bedrock key from `.env`.
+3. **User-only:** Power BI .pbix from `dashboard/BUILD_GUIDE.md`; record the demo (`make ask` -> http://localhost:3000); optionally delete the Bedrock key from `.env`.
 
 **Stage 6 facts:** Gemini key in git-ignored `.env` (`GEMINI_API_KEY`; new-style keys don't start with `AIza`), default model `gemini-flash-lite-latest`. `.env` also holds an unused `AWS_BEARER_TOKEN_BEDROCK` (user may delete it). Bedrock key = "Mantle" OpenAI-compatible endpoint; Claude/GPT blocked on that account. Eval: `make sqleval`; reports `reports/sqlagent_eval_<provider>[_tag].md`. Web: Next.js 16.5 in `web/` on Node 24 + npm; `.claude/launch.json` has `agent-api` (:8000) and `web` (:3000).
 
