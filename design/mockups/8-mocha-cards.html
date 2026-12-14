@@ -139,7 +139,26 @@
   .callout p { margin: 0; color: #eadccd; font-size: 15px; }
   @media (max-width: 860px) { .kpis, .typecards, .built { grid-template-columns: 1fr 1fr; } .twocol { grid-template-columns: 1fr; } }
   .herogrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: center; }
-  .open { padding-top: 56px; }
+  .herogrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .vs { padding: 18px 20px; }
+  .vshead { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .vshead b { font: 600 14px Onest; color: var(--ink); }
+  .vsrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 52px; gap: 10px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+  .vsrow .track { height: 12px; background: #fff; border-radius: 999px; overflow: hidden; } .vsrow i { display: block; height: 100%; border-radius: 999px; }
+  .vsrow b { font: 500 14px "JetBrains Mono"; color: var(--ink); text-align: right; }
+  .vsfoot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+  .vsfoot b { display: block; font: 700 18px "Schibsted Grotesk"; color: var(--ink); letter-spacing: -.02em; }
+  .vsfoot div:first-child b { color: var(--accent); }
+  .askcard { margin-top: 28px; }
+  .askhead span { text-align: right; }
+  .searchbox .chips.inline { display: flex; gap: 6px; margin: 0; flex: none; }
+  .searchbox .go { border: 0; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; flex: none; }
+  .searchbox .go:hover { background: var(--accent); color: #fff; }
+  .askcard .answer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .askcard pre.sql { font-size: 12.5px; }
+  @media (max-width: 980px) { .searchbox { flex-wrap: wrap; } .searchbox .chips.inline { order: 3; width: 100%; flex-wrap: wrap; padding: 4px 0 4px; } }
+  @media (max-width: 860px) { .herogrid, .askcard .answer { grid-template-columns: 1fr; } .askhead { flex-direction: column; gap: 2px; } .askhead span { text-align: left; } }
+  .open { padding-top: 48px; }
   .open h1 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; font-weight: 800; max-width: 24ch; margin-top: 12px; }
   .open .sub { font-size: 15.5px; margin-top: 12px; max-width: 48ch; }
   .eyebrowless { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: #fbf6ef; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; }
@@ -154,12 +173,12 @@
   .searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(164,86,31,.12); }
   .searchbox input { flex: 1; min-width: 0; border: 0; background: transparent; font: 14px Onest; color: var(--ink); padding: 8px 0; }
   .searchbox input:focus { outline: none; }
-  .searchbox button { border: 0; width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
-  .searchbox button:hover { background: var(--accent); color: #fff; }
+  .searchbox > button.go { border: 0; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
+  .searchbox > button.go:hover { background: var(--accent); color: #fff; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chips button { font: 500 13px Onest; color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+  .chips button { white-space: nowrap; font: 500 13px Onest; color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .chips button:hover { border-color: var(--accent); color: var(--accent); }
-  .askcard .answer { display: block; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+
   .askcard .answer .text { font-size: 14px; margin: 0 0 10px; }
   .askcard .rtable { font-size: 13px; } .askcard .rtable td:last-child { font-size: 13px; }
   details { margin-top: 12px; } details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
@@ -191,20 +210,25 @@
         <p class="sub">200,039 grocery customers, half sent a promo SMS at random. I measured the effect, found who it moves, and turned it into a costed targeting decision.</p>
         <div class="herobtns"><a class="btn dark" href="#decision">See the decision</a><a class="btn light" href="#built">How it's built</a></div>
       </div>
-      <div class="askcard card" id="asktool">
-        <div class="askhead"><b>Ask the data</b><span>Plain English → checked, read-only SQL</span></div>
-        <div class="searchbox">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input aria-label="Ask a question about the campaign data">
-          <button aria-label="Ask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="chips"><button data-answer="work">Did the SMS work?</button><button data-answer="age">Lift by age band</button><button data-answer="quadrant">Customers per type</button></div>
-        <div class="answer">
-          <p class="text"></p>
-          <table class="rtable"></table>
-          <details><summary>Show the SQL</summary><pre class="sql"></pre></details>
-          <div class="meta"><span class="ms"></span><span>gemini-flash-lite</span><span>97.5% accurate</span></div>
-        </div>
+      <div class="vs card">
+        <div class="vshead"><b>Bought something in the campaign window</b><span>randomized</span></div>
+        <div class="vsrow"><span>Got the SMS</span><div class="track"><i style="width:63.7%;background:var(--accent)"></i></div><b>63.7%</b></div>
+        <div class="vsrow"><span>No SMS</span><div class="track"><i style="width:60.3%;background:var(--muted)"></i></div><b>60.3%</b></div>
+        <div class="vsfoot"><div><b>+3.32 pp</b>difference</div><div><b>2.90–3.75</b>95% CI</div><div><b>33</b>extra buyers / 1,000</div></div>
+      </div>
+    </div>
+
+    <div class="askcard card" id="asktool">
+      <div class="askhead"><b>Ask the data</b><span>Plain English → checked, read-only SQL · 97.5% accurate · 15/15 unsafe requests stopped</span></div>
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input aria-label="Ask a question about the campaign data">
+        <div class="chips inline"><button data-answer="work">Did the SMS work?</button><button data-answer="age">Lift by age band</button><button data-answer="quadrant">Customers per type</button></div>
+        <button class="go" aria-label="Ask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="answer">
+        <div><p class="text"></p><table class="rtable"></table></div>
+        <div><div class="sqlhead"><span>SQL the agent wrote</span><span class="ms"></span></div><pre class="sql"></pre></div>
       </div>
     </div>
   </section>
