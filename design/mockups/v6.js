@@ -1,7 +1,10 @@
 // Shared charts and interactions for the v6 mockups. Real numbers come from data.js (window.NUDGE).
 (function () {
   const D = window.NUDGE, NS = "http://www.w3.org/2000/svg";
-  const C = { coral: "#cf4529", coralSoft: "#ffc9b8", plum: "#4b2a6b", slate: "#b3abbd", ink: "#241a33", grid: "#f3ebe6", zero: "#d9ccc5" };
+  // chart colours: pages may override with CSS variables (--chart-*); defaults are the v6 coral palette
+  const cs = getComputedStyle(document.documentElement), v = (n, d) => (cs.getPropertyValue(n).trim() || d);
+  const C = { coral: v("--chart-accent", "#cf4529"), coralSoft: v("--chart-soft", "#ffc9b8"), plum: v("--chart-second", "#4b2a6b"),
+    slate: v("--chart-muted", "#b3abbd"), ink: v("--chart-ink", "#241a33"), grid: v("--chart-grid", "#f3ebe6"), zero: v("--chart-zero", "#d9ccc5") };
   const fmtR = (v) => (v < 0 ? "−" : "+") + "₽" + Math.abs(Math.round(v)).toLocaleString("en");
 
   function tip(box) {
