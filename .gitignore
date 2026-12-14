@@ -21,3 +21,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# design tool scratch (decision pages, review captures)
+.impeccable/

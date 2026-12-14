@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Swiss Data Poster — Who Needs the Nudge?</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+  :root { --paper: #ffffff; --ink: #111; --mute: #5c5c5c; --rule: #d9d9d6; --red: #e4002b; --grey: #a7a7a3; }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 17px/1.5 "Schibsted Grotesk", sans-serif; }
+  ::selection { background: var(--red); color: #fff; }
+  .grid { max-width: 1320px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+  .top { border-bottom: 2px solid var(--ink); padding: 18px 0; font-weight: 500; font-size: 14px; }
+  .top .grid > * { grid-column: span 4; } .top .r { text-align: right; }
+  .top a { color: var(--ink); }
+  h1, h2 { margin: 0; font-weight: 900; letter-spacing: -.035em; text-wrap: balance; }
+
+  .hero { padding: 40px 0 56px; border-bottom: 2px solid var(--ink); }
+  .num { grid-column: 1 / span 8; font-weight: 900; font-size: clamp(110px, 17vw, 250px); line-height: .82; letter-spacing: -.055em; }
+  .num span { color: var(--red); }
+  .num small { font-size: .32em; letter-spacing: -.02em; }
+  .bars { grid-column: 9 / span 4; align-self: end; display: grid; gap: 14px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 10px; font-size: 15px; }
+  .bar div { height: 34px; }
+  .bar b { font: 500 15px "JetBrains Mono"; text-align: right; }
+  .title { grid-column: 1 / span 5; margin-top: 40px; font-size: 40px; line-height: 1.02; }
+  .lede { grid-column: 7 / span 5; margin-top: 44px; color: #2b2b2b; font-size: 19px; }
+  .lede b { color: var(--ink); }
+  .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 48px; border-top: 1px solid var(--rule); }
+  .stats div { padding: 14px 0 0; font-size: 14px; color: var(--mute); }
+  .stats b { display: block; font: 700 28px "Schibsted Grotesk"; color: var(--ink); letter-spacing: -.02em; }
+
+  .row { padding: 64px 0; border-bottom: 2px solid var(--ink); }
+  .row h2 { grid-column: 1 / span 4; font-size: 44px; line-height: 1; }
+  .row .text { grid-column: 1 / span 4; color: #2b2b2b; margin-top: 18px; }
+  .row .fig { grid-column: 5 / -1; grid-row: 1 / span 2; }
+  svg text { font: 12px "JetBrains Mono"; fill: var(--mute); }
+  .src { font: 12px "JetBrains Mono"; color: var(--mute); margin-top: 8px; }
+
+  .quads { grid-column: 5 / -1; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+  .quads div { padding: 16px 16px 0 0; }
+  .quads .pct { font-weight: 900; font-size: 64px; letter-spacing: -.05em; line-height: 1; }
+  .quads h3 { margin: 8px 0 4px; font-size: 18px; }
+  .quads p { margin: 0; font-size: 14px; color: var(--mute); }
+  .quads .act { font-weight: 700; margin-top: 10px; font-size: 14px; }
+
+  .ask { background: var(--ink); color: #fff; padding: 64px 0 72px; }
+  .ask h2 { grid-column: 1 / span 4; font-size: 44px; line-height: 1; }
+  .ask .text { grid-column: 1 / span 4; color: #c9c9c6; margin-top: 18px; }
+  .ask .tool { grid-column: 5 / -1; grid-row: 1 / span 2; }
+  .input { display: flex; border-bottom: 2px solid #fff; }
+  .input input { flex: 1; background: transparent; border: 0; color: #fff; font: 500 22px "Schibsted Grotesk"; padding: 12px 0; }
+  .input input:focus { outline: none; } .input:focus-within { border-color: var(--red); }
+  .input button { background: var(--red); color: #fff; border: 0; font: 700 16px "Schibsted Grotesk"; padding: 0 26px; cursor: pointer; }
+  .out { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+  .out p { margin: 0 0 12px; font-size: 18px; }
+  pre { margin: 0; font: 13px/1.6 "JetBrains Mono"; color: #e5e5e2; border-left: 1px solid #444; padding-left: 16px; }
+  table { width: 100%; border-collapse: collapse; font: 14px "JetBrains Mono"; }
+  td { padding: 6px 0; border-top: 1px solid #333; } td:last-child { text-align: right; }
+  .meta { font: 12px "JetBrains Mono"; color: #9a9a96; margin-top: 12px; }
+  footer { padding: 20px 0 36px; font-size: 13px; color: var(--mute); }
+  footer .grid > * { grid-column: 1 / -1; }
+  @media (max-width: 900px) {
+    .grid { padding: 0 20px; grid-template-columns: 1fr; } .grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .stats, .quads, .out { grid-template-columns: 1fr 1fr; } .bars { margin-top: 24px; } .row .fig, .quads, .ask .tool { margin-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="grid"><span>Who Needs the Nudge?</span><span>X5 RetailHero · randomized SMS experiment</span><span class="r"><a href="#ask">Ask the data ↓</a></span></div></div>
+
+<header class="hero">
+  <div class="grid">
+    <div class="num">+3.32<small>pp</small><span>.</span></div>
+    <div class="bars" aria-label="Purchase rate">
+      <div class="bar"><span>Got the SMS</span><div style="background:var(--red);width:100%"></div><b>63.7%</b></div>
+      <div class="bar"><span>No SMS</span><div style="background:var(--grey);width:94.7%"></div><b>60.3%</b></div>
+    </div>
+    <h1 class="title">A promo SMS works. Sending it to everyone doesn't pay.</h1>
+    <p class="lede">200,039 customers were randomly split. The SMS lifted purchases by 3.32 points, about <b>33 extra buyers per 1,000 messages</b>. But the lift is concentrated: an uplift model finds the customers it actually moves.</p>
+    <div class="stats">
+      <div><b>2.90–3.75 pp</b>95% confidence interval</div>
+      <div><b>p = 0.86</b>Randomization check (SRM)</div>
+      <div><b>−13.7%</b>Variance cut with CUPED</div>
+      <div><b>+10.4 pp</b>Lift in the top 10%</div>
+    </div>
+  </div>
+</header>
+
+<section class="row">
+  <div class="grid">
+    <h2>Target the top 35%.</h2>
+    <p class="text">Ranked by predicted uplift, the top 35% earns <b>+₽42.6k per 100k customers</b>. Sending to all: −₽213. The usual "likely buyer" list: about −₽20k at the same size. Margin (20%) and SMS cost are assumptions.</p>
+    <div class="fig"><svg id="profit" viewBox="0 0 860 340" width="100%" role="img" aria-label="Profit curve"></svg><div class="src">analysis.profit_curve · test split · ₽ (original)</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <div class="grid">
+    <h2>Four kinds of customer.</h2>
+    <p class="text">Each test customer, sorted by predicted uplift and predicted chance of buying anyway. Only one group is worth paying to message.</p>
+    <div class="quads" id="quads"></div>
+  </div>
+</section>
+
+<section class="ask" id="ask">
+  <div class="grid">
+    <h2>Ask the data.</h2>
+    <p class="text">A Text-to-SQL agent over the campaign tables. Every answer shows its SQL. 97.5% accurate on 40 test questions; 15/15 unsafe requests stopped.</p>
+    <div class="tool">
+      <div class="input"><input id="q" aria-label="Your question"><button>Ask</button></div>
+      <div class="out"><div><p id="ans"></p><table id="tbl"></table></div><div><pre id="sql"></pre><div class="meta">2.4 s · gemini-flash-lite · read-only</div></div></div>
+    </div>
+  </div>
+</section>
+<footer><div class="grid"><span>Data: X5 RetailHero (public). ₽ (original). Individual customer IDs are never shown.</span></div></footer>
+
+<script>
+const D = window.NUDGE;
+(function () {
+  const s = document.getElementById("profit"), W = 860, L = 52, top = 10, B = 300, lo = -50000, hi = 70000;
+  const x = (v) => L + v * (W - L - 10), y = (v) => top + (hi - v) / (hi - lo) * (B - top);
+  let g = "";
+  [-40000, 0, 40000].forEach((t) => g += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? "#ececea" : "#111"}"/><text x="0" y="${y(t) + 4}">${t / 1000}k</text>`);
+  [0, .35, 1].forEach((t) => g += `<text x="${x(t)}" y="${B + 26}" text-anchor="middle">${Math.round(t * 100)}%</text>`);
+  const p = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(D.shares[i])},${y(v)}`).join("");
+  g += `<path d="${p(D.profit.response)}" fill="none" stroke="#a7a7a3" stroke-width="2.5"/><text x="${x(.18)}" y="${y(-46106) + 22}">likely-buyer list</text>`;
+  g += `<path d="${p(D.profit.uplift)}" fill="none" stroke="#e4002b" stroke-width="4"/><text x="${x(.1)}" y="${y(60808) - 12}" style="fill:#e4002b">uplift model</text>`;
+  g += `<rect x="${x(.35) - 6}" y="${y(42611) - 6}" width="12" height="12" fill="#111"/><text x="${x(.35) + 14}" y="${y(42611) + 26}" style="fill:#111;font-weight:500">+₽42.6k at 35%</text>`;
+  s.innerHTML = g;
+})();
+document.getElementById("quads").innerHTML = D.quadrants.map((q) => `<div><div class="pct" style="color:${q.key === "persuadable" ? "#e4002b" : "#111"}">${Math.round(q.share)}%</div><h3>${q.name}</h3><p>${q.n.toLocaleString()} customers · +${q.lift} pp observed</p><p>${q.note}.</p><div class="act">→ ${q.action}</div></div>`).join("");
+const A = D.ask; document.getElementById("q").value = A.q; document.getElementById("ans").textContent = A.answer; document.getElementById("sql").textContent = A.sql;
+document.getElementById("tbl").innerHTML = A.rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+</script>
+</body>
+</html>
