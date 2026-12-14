@@ -1,6 +1,5 @@
-from fastapi.testclient import TestClient
-
 import pytest
+from fastapi.testclient import TestClient
 
 from nudge.sql_agent import api
 from nudge.sql_agent.graph import AgentAnswer
