@@ -23,7 +23,8 @@
 | ![Customer types](docs/media/04-customers.png) | ![How it's built](docs/media/05-built.png) |
 
 **Power BI dashboard** (one page, SMS-cost slicer drives the profit curve and the recommendation):
-`analysis/dashboard/powerbi/NudgeDashboard.pbix`, generated as a Power BI project by `uv run python analysis/dashboard/powerbi/build_pbip.py`.
+`analysis/dashboard/powerbi/NudgeDashboard.pbix`, generated as a Power BI project by `uv run python analysis/dashboard/powerbi/build_pbip.py`
+from the aggregate tables `uv run python -m nudge.export` writes to `analysis/dashboard/data/` (no customer-level rows).
 
 ![Power BI dashboard](docs/media/06-powerbi.jpg)
 
@@ -60,9 +61,9 @@ SMS cost and margin are **assumptions**.
   ([plan](analysis/reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
 - **Text-to-SQL agent (add-on):** **92.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped with 0 leaks, 1 false block in 45, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](analysis/reports/sqlagent_eval.md)).
 
-Read the one-page **[decision memo](analysis/reports/decision_memo.md)** ([PDF](analysis/reports/decision_memo.pdf)),
+Read the one-page **[decision memo](analysis/reports/decision_memo.md)** ([PDF](analysis/reports/decision_memo.pdf)) and
 the notebooks ([EDA](analysis/notebooks/01_eda.ipynb) · [readout](analysis/notebooks/02_experiment_readout.ipynb) ·
-[uplift & policy](analysis/notebooks/03_uplift_and_policy.ipynb)) and the [dashboard build guide](analysis/dashboard/BUILD_GUIDE.md).
+[uplift & policy](analysis/notebooks/03_uplift_and_policy.ipynb)).
 
 ![dbt lineage](docs/lineage.png)
 
@@ -98,7 +99,7 @@ tests/            pytest suite (statistics, models, policy, agent guardrails)
 analysis/
   notebooks/      EDA, experiment readout, uplift and policy
   reports/        decision memo (md + pdf), next-experiment plan, agent evaluation
-  dashboard/      Power BI dashboard (.pbix + project source) and build guide
+  dashboard/      Power BI dashboard (.pbix + project source)
 app/
   web/            Next.js story page with the "Ask the data" agent
   deploy/         free hosting bundle for the agent API (Hugging Face Space)
