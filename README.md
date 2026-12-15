@@ -1,5 +1,9 @@
 # Who Needs the Nudge? Promo Campaign Targeting with Uplift Modeling
 
+**[Live site](https://promo-uplift-targeting.vercel.app)** (ask the data in plain English) ·
+**[Watch the 1-minute demo](https://github.com/f20231039-coder/promo-uplift-targeting/releases/download/v1.0/demo.webm)** ·
+[Release v1.0](https://github.com/f20231039-coder/promo-uplift-targeting/releases/tag/v1.0)
+
 > Quick-commerce and food-delivery apps send promo SMS, push notifications and coupons to millions of users.
 > Many of those users would have ordered anyway, so the money spent on them is wasted.
 > This project analyzes a **real randomized campaign** and finds the customers the promo actually changes.
@@ -28,7 +32,7 @@ from the aggregate tables `uv run python -m nudge.export` writes to `analysis/da
 
 ![Power BI dashboard](docs/media/06-powerbi.jpg)
 
-A captioned demo video is recorded with `cd web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
+The [captioned demo video](https://github.com/f20231039-coder/promo-uplift-targeting/releases/download/v1.0/demo.webm) is attached to [release v1.0](https://github.com/f20231039-coder/promo-uplift-targeting/releases/tag/v1.0); re-record it with `cd web && npm run demo` (needs `make ask` running).
 
 ## Key questions
 1. Did the campaign work overall, and was the experiment run correctly?
@@ -38,7 +42,7 @@ A captioned demo video is recorded with `cd web && npm run demo` (needs `make as
 5. **Ask the campaign data (optional add-on):** can a marketing manager ask questions in plain English and get correct, safe SQL answers?
 
 ## Add-on: "Ask the campaign data" (Text-to-SQL agent with guardrails)
-A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection with file access off, SQL parser check (SELECT only), table allowlist, a rule that customer IDs can only be counted, automatic row limit and timeout, output masking, bounded self-correction (max 2 retries) and injection tests. Measured on 50 hand-written questions with known answers plus 15 attacks. LLM: Gemini free tier by default (key in a git-ignored `.env`, see `.env.example`); local Ollama or Amazon Bedrock also supported. Run `make ask` and open http://localhost:3000. The page lets you pick the model per question: **Auto** (free Gemini, switching to the paid Bedrock model only if Gemini fails), Gemini, or Bedrock.
+A LangGraph agent that turns questions like *"Which age band had the highest lift?"* into SQL over the dbt marts, runs it safely and explains the result. Safety layers: read-only connection with file access off, SQL parser check (SELECT only), table allowlist, a rule that customer IDs can only be counted, automatic row limit and timeout, output masking, bounded self-correction (max 2 retries) and injection tests. Measured on 50 hand-written questions with known answers plus 15 attacks. LLM: Gemini free tier by default (key in a git-ignored `.env`, see `.env.example`); local Ollama or Amazon Bedrock also supported. Try it on the **[live site](https://promo-uplift-targeting.vercel.app)** (free Gemini with a capped Bedrock backup, 10 questions an hour), or run `make ask` and open http://localhost:3000. The page lets you pick the model per question: **Auto** (free Gemini, switching to the paid Bedrock model only if Gemini fails), Gemini, or Bedrock.
 
 ## Results
 All numbers come from the pipeline (`analysis.*` tables). Model and targeting choices were made by cross-validation on
