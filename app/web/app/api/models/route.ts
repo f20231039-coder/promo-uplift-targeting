@@ -7,6 +7,7 @@ export async function GET() {
     const data = await res.json();
     return Response.json({ providers: Array.isArray(data.providers) ? data.providers : [], public: data.public === true });
   } catch {
-    return Response.json({ providers: [], public: false });
+    // asleep or starting: on the hosted site the model is still chosen automatically
+    return Response.json({ providers: [], public: Boolean(process.env.VERCEL) });
   }
 }
