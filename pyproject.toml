@@ -51,6 +51,25 @@ default-groups = ["dev"]
 testpaths = ["tests"]
 markers = ["data: needs the real DuckDB warehouse built from X5 data"]
 
+[tool.sqlfluff.core]
+dialect = "duckdb"
+templater = "dbt"
+max_line_length = 120
+exclude_rules = "ST06, AM04, ST07, RF04"
+
+[tool.sqlfluff.templater.dbt]
+project_dir = "nudge_dbt"
+profiles_dir = "nudge_dbt"
+
+[tool.sqlfluff.rules.capitalisation.keywords]
+capitalisation_policy = "lower"
+
+[tool.sqlfluff.rules.capitalisation.functions]
+extended_capitalisation_policy = "lower"
+
+[tool.sqlfluff.rules.capitalisation.literals]
+capitalisation_policy = "lower"
+
 [tool.ruff]
 line-length = 120
 src = ["src", "tests"]

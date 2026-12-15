@@ -1,4 +1,4 @@
-paths: {raw_dir: data/raw, warehouse: data/warehouse.duckdb, models_dir: models, exports_dir: dashboard/data}
+paths: {raw_dir: data/raw, warehouse: data/warehouse.duckdb, models_dir: models, exports_dir: analysis/dashboard/data}
 source:
   base_url: https://huggingface.co/datasets/pytorch-lifestream/retailhero-uplift/resolve/main/data
   files: {clients: 7634884, products: 1054470, purchases: 608830890, uplift_train: 1182429, uplift_test: 1074829}  # name: bytes of <name>.csv.gz

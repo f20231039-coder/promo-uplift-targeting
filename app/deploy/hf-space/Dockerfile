@@ -1,4 +1,4 @@
-# Agent API for the hosted demo (Hugging Face Spaces, free CPU). Built from the folder deploy/make_space.py assembles.
+# Agent API for the hosted demo (Hugging Face Spaces, free CPU). Built from the folder app/deploy/make_space.py assembles.
 FROM python:3.11-slim
 
 RUN useradd -m -u 1000 user

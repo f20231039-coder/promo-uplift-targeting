@@ -3,7 +3,7 @@ data/
 *.duckdb.wal
 .venv/
 /models/
-dashboard/data/
+analysis/dashboard/data/
 nudge_dbt/target/
 nudge_dbt/logs/
 nudge_dbt/dbt_packages/
@@ -27,5 +27,5 @@ __pycache__/
 docs/media/demo.webm
 docs/media/_raw/
 
-# assembled deploy bundles (deploy/make_space.py)
+# assembled deploy bundles (app/deploy/make_space.py)
 build/

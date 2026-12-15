@@ -23,11 +23,11 @@
 | ![Customer types](docs/media/04-customers.png) | ![How it's built](docs/media/05-built.png) |
 
 **Power BI dashboard** (one page, SMS-cost slicer drives the profit curve and the recommendation):
-`dashboard/powerbi/NudgeDashboard.pbix`, generated as a Power BI project by `uv run python dashboard/powerbi/build_pbip.py`.
+`analysis/dashboard/powerbi/NudgeDashboard.pbix`, generated as a Power BI project by `uv run python analysis/dashboard/powerbi/build_pbip.py`.
 
 ![Power BI dashboard](docs/media/06-powerbi.jpg)
 
-A captioned demo video is recorded with `cd web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
+A captioned demo video is recorded with `cd app/web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
 
 ## Key questions
 1. Did the campaign work overall, and was the experiment run correctly?
@@ -57,19 +57,19 @@ SMS cost and margin are **assumptions**.
   +₽32k vs a −₽284k loss for blanket sending.
 - **No evidence the SMS puts anyone off:** even the model's predicted "sleeping dogs" bought more when messaged.
 - **Next test:** policy-top-35% vs random-35% vs no SMS needs ~129k customers per arm with CUPED
-  ([plan](reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
-- **Text-to-SQL agent (add-on):** **92.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped with 0 leaks, 1 false block in 45, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](reports/sqlagent_eval.md)).
+  ([plan](analysis/reports/next_experiment_plan.md)); a cheaper score-stratified holdout is included.
+- **Text-to-SQL agent (add-on):** **92.5%** execution accuracy on 40 hand-checked questions, **15/15** unsafe requests stopped with 0 leaks, 1 false block in 45, on the free Gemini Flash-Lite tier. A paid 480B model on Amazon Bedrock (Qwen3-Coder) scored 95% with the same 15/15 safety, because safety comes from the guardrails, not the model ([comparison](analysis/reports/sqlagent_eval.md)).
 
-Read the one-page **[decision memo](reports/decision_memo.md)** ([PDF](reports/decision_memo.pdf)),
-the notebooks ([EDA](notebooks/01_eda.ipynb) · [readout](notebooks/02_experiment_readout.ipynb) ·
-[uplift & policy](notebooks/03_uplift_and_policy.ipynb)) and the [dashboard build guide](dashboard/BUILD_GUIDE.md).
+Read the one-page **[decision memo](analysis/reports/decision_memo.md)** ([PDF](analysis/reports/decision_memo.pdf)),
+the notebooks ([EDA](analysis/notebooks/01_eda.ipynb) · [readout](analysis/notebooks/02_experiment_readout.ipynb) ·
+[uplift & policy](analysis/notebooks/03_uplift_and_policy.ipynb)) and the [dashboard build guide](analysis/dashboard/BUILD_GUIDE.md).
 
 ![dbt lineage](docs/lineage.png)
 
 ### Caveats
 - The treatment is an **advertising SMS, not a discount of known value**; findings are about *who to message*.
 - Money is roubles from 2018–2019, shown as ₽ (original). Nothing is converted or presented as Indian data.
-- SMS cost and margin are not in the data; they are parameters with a sensitivity grid (`configs/config.yaml`).
+- SMS cost and margin are not in the data; they are parameters with a sensitivity grid (`src/nudge/config.yaml`).
 - The outcome is binary (bought or not); profit uses the average pre-campaign receipt (₽427).
 - Results generalize as a **method**; exact effect sizes are specific to X5's 2019 customers.
 
@@ -91,17 +91,18 @@ LangGraph · sqlglot · Gemini (free tier) with Amazon Bedrock as backup · Fast
 
 ## Project structure
 ```
-configs/      paths, split seed, cost assumptions
-nudge_dbt/    dbt project: staging -> intermediate -> marts (features built in SQL)
-src/nudge/    statistics, uplift models, targeting policy, exports
-  sql_agent/  Text-to-SQL agent: guardrails, LangGraph flow, FastAPI, evaluation set
-notebooks/    EDA, experiment readout, uplift and policy
-reports/      decision memo (md + pdf), next-experiment plan, agent evaluation
-dashboard/    Power BI dashboard (.pbix + project source) and build guide
-web/          Next.js story page with the "Ask the data" agent
-deploy/       free hosting bundle for the agent API (Hugging Face Space)
-tests/        pytest suite (statistics, models, policy, agent guardrails)
-docs/         PRD, data notes, architecture, method, screenshots
+nudge_dbt/        dbt project: staging -> intermediate -> marts (features built in SQL)
+src/nudge/        statistics, uplift models, targeting policy, exports; config.yaml holds the cost assumptions
+  sql_agent/      Text-to-SQL agent: guardrails, LangGraph flow, FastAPI, evaluation set
+tests/            pytest suite (statistics, models, policy, agent guardrails)
+analysis/
+  notebooks/      EDA, experiment readout, uplift and policy
+  reports/        decision memo (md + pdf), next-experiment plan, agent evaluation
+  dashboard/      Power BI dashboard (.pbix + project source) and build guide
+app/
+  web/            Next.js story page with the "Ask the data" agent
+  deploy/         free hosting bundle for the agent API (Hugging Face Space)
+docs/             PRD, data notes, architecture, method, screenshots
 ```
 
 ## Docs

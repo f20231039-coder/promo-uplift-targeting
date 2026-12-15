@@ -29,7 +29,7 @@ lint:
 	uv run sqlfluff lint nudge_dbt/models
 
 ask:  ## agent API on :8000 + web page on http://localhost:3000/ask (needs GEMINI_API_KEY in .env, or Ollama)
-	uv run uvicorn nudge.sql_agent.api:app --port 8000 & npm run dev --prefix web
+	uv run uvicorn nudge.sql_agent.api:app --port 8000 & npm run dev --prefix app/web
 
-sqleval:  ## 50 questions + 15 attacks -> reports/sqlagent_eval_<provider>.md
+sqleval:  ## 50 questions + 15 attacks -> analysis/reports/sqlagent_eval_<provider>.md
 	uv run python -W ignore -m nudge.sql_agent.eval.run_eval

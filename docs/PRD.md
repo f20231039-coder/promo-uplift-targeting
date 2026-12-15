@@ -80,6 +80,6 @@ A model that predicts "who will buy" can't answer this. You need a randomized ex
 ## 9. Deliverables
 1. GitHub repo (dbt + Python)
 2. Published dashboard (Power BI file + screenshots, or Tableau Public link)
-3. Decision memo (`reports/decision_memo.md` + PDF)
-4. Experiment plan (`reports/next_experiment_plan.md`)
+3. Decision memo (`analysis/reports/decision_memo.md` + PDF)
+4. Experiment plan (`analysis/reports/next_experiment_plan.md`)
 5. README with findings

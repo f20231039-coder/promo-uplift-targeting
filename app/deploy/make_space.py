@@ -1,8 +1,8 @@
 """Assemble the Hugging Face Space for the agent API into build/hf-space/ (git-ignored).
 
-Run: uv run python deploy/make_space.py
+Run: uv run python app/deploy/make_space.py
 Then push build/hf-space/ to the Space's git repo. Contains only the agent code, its config and the dbt column docs;
-no data (the database is fetched from a private dataset at start-up, see deploy/hf-space/start.py).
+no data (the database is fetched from a private dataset at start-up, see app/deploy/hf-space/start.py).
 """
 
 from __future__ import annotations
@@ -10,19 +10,19 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build" / "hf-space"
 FILES = [
     "src/nudge/__init__.py",
     "src/nudge/config.py",
-    "configs/config.yaml",
+    "src/nudge/config.yaml",
     "nudge_dbt/models/marts/_marts.yml",
 ]
 
 
 def main() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(ROOT / "deploy" / "hf-space", OUT)
+    shutil.copytree(ROOT / "app" / "deploy" / "hf-space", OUT)
     for rel in FILES:
         (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, OUT / rel)

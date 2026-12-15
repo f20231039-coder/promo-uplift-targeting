@@ -57,7 +57,7 @@ Profile each quadrant (age, frequency, basket, loyalty usage). This is the most 
 - **Budget mode:** given a fixed number of messages, pick the k that maximizes profit.
 - **Sensitivity:** margin {15%, 20%, 25%, 30%} × SMS cost {low, mid, high}. Show where the decision changes.
 
-### A8. Next experiment plan (`reports/next_experiment_plan.md`)
+### A8. Next experiment plan (`analysis/reports/next_experiment_plan.md`)
 Hypothesis, unit of randomization, arms (uplift-targeted vs random vs control), primary metric, guardrails (unsubscribe rate, complaint rate), MDE, power calculation (with and without CUPED), duration, stopping rule (no peeking without sequential correction), analysis plan.
 
 ### A9. Add-on: Text-to-SQL agent design
@@ -103,7 +103,7 @@ Qini curves (models + random), decile bar chart of observed uplift, model compar
 ### Page 4: Targeting decision (the "wow" page)
 What-if parameters: margin %, SMS cost, budget (messages). Profit curve vs targeting share for 4 strategies, recommended k marked. Quadrant donut/treemap + quadrant profile table.
 
-### Decision memo (`reports/decision_memo.md`, 1 page)
+### Decision memo (`analysis/reports/decision_memo.md`, 1 page)
 ```
 To: Head of CRM / Growth
 Decision needed: Who should receive the next promo campaign?

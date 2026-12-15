@@ -16,4 +16,4 @@ nb["cells"] = [
  code("print(f\"Relative lift {s.rel_lift:.1%}. About {s.extra_buyers_per_1000:.0f} extra purchasing customers per 1,000 SMS sent. \"\n      f\"Average receipt ₽{s.avg_basket_value:.0f} (original).\")"),
 ]
 nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nbf.write(nb, "notebooks/02_experiment_readout.ipynb")
+nbf.write(nb, "analysis/notebooks/02_experiment_readout.ipynb")

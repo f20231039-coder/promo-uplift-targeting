@@ -62,7 +62,7 @@ of about 400k loyalty clients. If that is not available, use the cheaper design 
 2. Primary: difference in purchase rate A − B with a 95% CI, CUPED-adjusted using the covariates above.
    Regression adjustment as a cross-check.
 3. Secondary: A − C and B − C with CIs; incremental purchasers per 1,000 customers; profit under the
-   `configs/config.yaml` cost grid. Costs are always labelled as assumptions.
+   `src/nudge/config.yaml` cost grid. Costs are always labelled as assumptions.
 4. Model check: within arms A and B, observed lift by predicted-uplift decile (should fall from decile 1 to 10).
 5. Decision rule: roll out policy targeting if the A − B lower confidence bound is above 0 and no guardrail is breached.
    Otherwise keep random targeting or sending to everyone, and retrain the model on the new data.

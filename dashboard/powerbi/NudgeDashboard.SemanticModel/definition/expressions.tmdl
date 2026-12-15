@@ -1,4 +1,0 @@
-expression DataFolder = "D:\Data Analysis Projects\Coupon targeting with uplift modeling\dashboard\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 89195398-57a7-5b0c-884a-184a5afd8c3b
-
-	annotation PBI_ResultType = Text

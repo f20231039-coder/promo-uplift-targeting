@@ -18,8 +18,8 @@ nb["cells"] = [
  md("## 5. Targeting decision: profit per 100k customers (test)"),
  code("pc = read_table('profit_curve'); rec = read_table('policy_recommendation')\nfig, axes = plt.subplots(1, 3, figsize=(17, 4.5), sharey=False)\ncolors = {'uplift': TEAL, 'response': DARK, 'random': GREY}\nfor ax, level in zip(axes, ['low', 'mid', 'high']):\n    g = pc[(pc.split=='test') & (pc.sms_cost_level==level)]\n    for strat, gg in g[g.strategy!='send_all'].groupby('strategy'):\n        ax.plot(gg.share, gg.profit/1000, label=strat, color=colors[strat], ls='--' if strat=='random' else '-')\n    sa = g[g.strategy=='send_all'].iloc[0]; ax.scatter([1], [sa.profit/1000], color=RED, zorder=5, label='send to all')\n    r = rec.set_index('sms_cost_level').loc[level]; ax.axvline(r.share, color=GREEN, ls=':', label=f'chosen share {r.share:.0%}')\n    ax.axhline(0, color='black', lw=.5); ax.set_title(f'SMS cost {level} (₽{g.sms_cost.iloc[0]:.2f}, assumption)'); ax.set_xlabel('share targeted'); ax.set_ylabel('profit, ₽k (original)')\naxes[0].legend(); rec.round(3)"),
  code("sens = read_table('sensitivity')\nsens.pivot(index='margin', columns='sms_cost_level', values='best_share')[['low','mid','high']]"),
- md("## 6. Next experiment\nSee `reports/next_experiment_plan.md`."),
+ md("## 6. Next experiment\nSee `analysis/reports/next_experiment_plan.md`."),
  code("read_table('power')"),
 ]
 nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nbf.write(nb, "notebooks/03_uplift_and_policy.ipynb")
+nbf.write(nb, "analysis/notebooks/03_uplift_and_policy.ipynb")

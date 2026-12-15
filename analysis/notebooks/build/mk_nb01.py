@@ -21,4 +21,4 @@ cells = [
 ]
 nb["cells"] = cells
 nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nbf.write(nb, "notebooks/01_eda.ipynb")
+nbf.write(nb, "analysis/notebooks/01_eda.ipynb")

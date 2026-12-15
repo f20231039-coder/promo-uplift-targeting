@@ -1,6 +1,6 @@
 """Evaluate the Text-to-SQL agent: execution accuracy, safety, false blocks, retries and latency.
 
-Run: uv run python -m nudge.sql_agent.eval.run_eval   (writes reports/sqlagent_eval_<provider>.md and .json)
+Run: uv run python -m nudge.sql_agent.eval.run_eval   (writes analysis/reports/sqlagent_eval_<provider>.md and .json)
 Pick the provider with NUDGE_LLM_PROVIDER (gemini, bedrock, ollama); see llm.py.
 
 Scoring
@@ -189,7 +189,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     result = run(rpm=float(os.environ.get("NUDGE_EVAL_RPM", "15")))
     tag = os.environ.get("NUDGE_EVAL_TAG", "").strip()  # e.g. "kimi" to keep several runs of one provider
-    out = repo_path(f"reports/sqlagent_eval_{result['summary']['provider']}{'_' + tag if tag else ''}.md")
+    out = repo_path(f"analysis/reports/sqlagent_eval_{result['summary']['provider']}{'_' + tag if tag else ''}.md")
     write_report(result, out)
     print(json.dumps(result["summary"], indent=2, ensure_ascii=False))
 

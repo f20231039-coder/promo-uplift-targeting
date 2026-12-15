@@ -1,4 +1,4 @@
-"""Project configuration loaded from configs/config.yaml."""
+"""Project configuration loaded from src/nudge/config.yaml."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = REPO_ROOT / "configs" / "config.yaml"
+DEFAULT_CONFIG = Path(__file__).with_name("config.yaml")
 
 # Tests may set this to a modified config dict.
 _override: dict | None = None

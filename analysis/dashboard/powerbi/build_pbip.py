@@ -1,10 +1,11 @@
 """Generate the one-page Power BI dashboard as a Power BI Project (PBIP: TMDL model + PBIR report).
 
-Run:  uv run python dashboard/powerbi/build_pbip.py
-Then open dashboard/powerbi/NudgeDashboard.pbip in Power BI Desktop (File > Save as > .pbix to get a single file).
+Run:  uv run python analysis/dashboard/powerbi/build_pbip.py
+Then open analysis/dashboard/powerbi/NudgeDashboard.pbip in Power BI Desktop
+(File > Save as > .pbix to get a single file).
 
-Reads only the small aggregate CSVs in dashboard/data/ (no customer-level rows). The data folder is written as an
-absolute path into the DataFolder parameter (Power Query needs one); re-run this script after moving the repo.
+Reads only the small aggregate CSVs in analysis/dashboard/data/ (no customer-level rows). The data folder is written
+as an absolute path into the DataFolder parameter (Power Query needs one); re-run this script after moving the repo.
 Colours follow the web app's Mocha palette. Money is ₽ (original); margin 20% and SMS cost are assumptions.
 """
 

@@ -2,7 +2,7 @@
 
 Run: uv run python -m nudge.sql_agent.export_agent_db   ->  data/agent.duckdb
 The agent reads it when NUDGE_DB_PATH points at it. The file still holds customer-level rows (hashed X5 ids), so it is
-never committed or published: the hosted API downloads it from private storage (see deploy/hf-space/).
+never committed or published: the hosted API downloads it from private storage (see app/deploy/hf-space/).
 """
 
 from __future__ import annotations

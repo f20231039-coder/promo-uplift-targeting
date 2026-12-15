@@ -39,7 +39,7 @@ At ₽5.68 per SMS, targeting the top 10% earns **+₽32k** while sending to eve
 
 ## Next step
 
-Run the 3-arm validation test in `reports/next_experiment_plan.md`: **policy top-35%** vs **random 35%** vs **no SMS**.
+Run the 3-arm validation test in `analysis/reports/next_experiment_plan.md`: **policy top-35%** vs **random 35%** vs **no SMS**.
 It needs about **129,000 customers per arm** (with CUPED) for one campaign cycle.
 If the full base is not available, use the cheaper score-stratified holdout in the same plan
 (about 1,700 customers per cell to confirm the top segment's lift).
