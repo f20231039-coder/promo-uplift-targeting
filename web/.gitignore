@@ -42,3 +42,7 @@ next-env.d.ts
 
 # re-created by next dev
 AGENTS.md
+
+# agent code copied in at deploy time (scripts/vendor-agent.mjs)
+_agent/
+__pycache__/

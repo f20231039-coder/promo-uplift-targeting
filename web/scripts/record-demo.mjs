@@ -1,12 +1,12 @@
 // Records a silent, captioned demo of the local site and saves README screenshots.
 // Needs the agent API (:8000) and the web app (:3000) running. Uses the installed Microsoft Edge.
-// Run from app/web/: node scripts/record-demo.mjs   ->  docs/media/demo.webm (repo root) + *.png
+// Run from web/: node scripts/record-demo.mjs   ->  ../docs/media/demo.webm + *.png
 import { chromium } from "playwright";
 import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const URL = process.env.DEMO_URL ?? "http://localhost:3000/";
-const OUT = join(import.meta.dirname, "..", "..", "..", "docs", "media");
+const OUT = join(import.meta.dirname, "..", "..", "docs", "media");
 const TMP = join(OUT, "_raw");
 const W = 1440, H = 900;
 mkdirSync(TMP, { recursive: true });

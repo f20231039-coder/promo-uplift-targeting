@@ -1,4 +1,4 @@
-# Only what the agent API needs (pinned to the versions tested locally)
+# Python function api/index.py (the agent); pinned to the versions tested locally
 duckdb==2.0.1
 fastapi==0.168.0
 langchain-core==1.9.4
@@ -11,4 +11,3 @@ pydantic==2.14.4
 pyyaml==6.0.4
 requests==2.34.2
 sqlglot==30.40.0
-uvicorn==0.56.0

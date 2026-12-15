@@ -28,7 +28,7 @@ from the aggregate tables `uv run python -m nudge.export` writes to `analysis/da
 
 ![Power BI dashboard](docs/media/06-powerbi.jpg)
 
-A captioned demo video is recorded with `cd app/web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
+A captioned demo video is recorded with `cd web && npm run demo` (needs `make ask` running; saves `docs/media/demo.webm`).
 
 ## Key questions
 1. Did the campaign work overall, and was the experiment run correctly?
@@ -100,9 +100,7 @@ analysis/
   notebooks/      EDA, experiment readout, uplift and policy
   reports/        decision memo (md + pdf), next-experiment plan, agent evaluation
   dashboard/      Power BI dashboard (.pbix + project source)
-app/
-  web/            Next.js story page with the "Ask the data" agent
-  deploy/         Docker setup for hosting the agent API (Render)
+web/              Next.js story page; api/index.py runs the agent as a Vercel Python function
 docs/             PRD, data notes, architecture, method, screenshots
 ```
 

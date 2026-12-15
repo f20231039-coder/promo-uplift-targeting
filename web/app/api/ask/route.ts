@@ -1,6 +1,8 @@
 // Proxies the browser's question to the Python agent API (FastAPI), so the page never talks to it directly.
+// Agent API: NUDGE_API_URL if set; on Vercel the site's own /api/agent (Python function); locally uvicorn on :8000.
 // 127.0.0.1, not localhost: Node may resolve localhost to ::1 while uvicorn listens on IPv4 only.
-const API_URL = process.env.NUDGE_API_URL ?? "http://127.0.0.1:8000";
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const API_URL = process.env.NUDGE_API_URL ?? (SITE ? `https://${SITE}/api/agent` : "http://127.0.0.1:8000");
 // On Vercel's free plan a function may run 60 s; locally the agent gets up to 2 minutes.
 const HOSTED = Boolean(process.env.VERCEL);
 export const maxDuration = 60;
