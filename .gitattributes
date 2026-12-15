@@ -3,3 +3,7 @@
 *.png binary
 *.pdf binary
 *.pbix binary
+
+# GitHub language bar: notebooks are mostly embedded chart images (count them as docs); dbt SQL counts as code
+*.ipynb linguist-documentation
+*.sql linguist-detectable
