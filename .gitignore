@@ -26,3 +26,6 @@ __pycache__/
 # demo video is large; share it outside git (screenshots in docs/media are committed)
 docs/media/demo.webm
 docs/media/_raw/
+
+# local drafts (project guide etc.), not published
+/drafts/
