@@ -147,12 +147,8 @@ export function AskCard() {
     <section className="askcard card" id="ask" aria-labelledby="ask-title">
       <div className="askhead">
         <h2 id="ask-title">Ask the data</h2>
-        {isPublic ? (
-          <div className="modelpick">
-            <span className="mlabel">Model</span>
-            <span className="fixed">Gemini<small>Bedrock backup</small></span>
-          </div>
-        ) : (
+        {/* hosted site: the model is chosen automatically, so no picker (the line below says which) */}
+        {isPublic ? null : (
         <div className="modelpick" role="radiogroup" aria-label="Language model">
           <span className="mlabel">Model</span>
           {MODELS.map((m) => (

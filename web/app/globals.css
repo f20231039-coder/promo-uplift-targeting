@@ -74,8 +74,6 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.03em; text-wrap: ba
 .modelpick button.on small { color: var(--soft); }
 .modelpick button:hover:not(.on):not(:disabled) { color: var(--accent); }
 .modelpick button:disabled { opacity: 0.4; cursor: default; }
-.modelpick .fixed { font: 500 13px var(--body); color: var(--bg); background: var(--ink); border-radius: 999px; padding: 4px 11px; display: inline-flex; gap: 6px; align-items: baseline; }
-.modelpick .fixed small { font-size: 11px; color: var(--soft); }
 .searchbox { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--rule); border-radius: 14px; padding: 6px 6px 6px 14px; color: var(--ink-3); }
 .searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(164, 86, 31, 0.12); }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: transparent; font: 14px var(--body); color: var(--ink); padding: 8px 0; }
