@@ -13,7 +13,11 @@ export async function POST(request: Request) {
   try {
     const upstream = await fetch(`${API_URL}/ask`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        // the visitor's address, so the hosted API can apply its per-visitor hourly limit
+        "x-visitor-ip": request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local",
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(120_000),
       cache: "no-store",

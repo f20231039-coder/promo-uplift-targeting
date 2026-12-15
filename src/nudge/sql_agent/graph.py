@@ -7,6 +7,7 @@ Unsafe SQL is blocked at once, with no retry. Out-of-scope questions are refused
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -215,13 +216,18 @@ def build_graph(llm, db_path: Path):
     return g.compile()
 
 
+def default_db_path() -> Path:
+    """NUDGE_DB_PATH (e.g. the small hosted copy from export_agent_db) or the full warehouse."""
+    return Path(os.environ.get("NUDGE_DB_PATH") or repo_path(load_config()["paths"]["warehouse"]))
+
+
 def ask(question: str, llm=None, db_path: Path | None = None) -> AgentAnswer:
     start = time.perf_counter()
     if llm is None:
         from nudge.sql_agent.llm import get_llm
 
         llm = get_llm()
-    db_path = Path(db_path) if db_path else repo_path(load_config()["paths"]["warehouse"])
+    db_path = Path(db_path) if db_path else default_db_path()
     state: State = build_graph(llm, db_path).invoke({"question": question, "retries": 0}, {"recursion_limit": 25})
     ms = int((time.perf_counter() - start) * 1000)
     if not state.get("in_scope", True):

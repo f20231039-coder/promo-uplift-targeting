@@ -122,3 +122,11 @@ def test_result_with_client_ids_is_blocked_even_if_validation_missed_it(hex_db, 
     a = ask("List them", llm=llm, db_path=hex_db)
     assert a.blocked and a.reason == "sensitive_value"
     assert a.rows == [] and len(llm.prompts) == 2  # nothing reached the explain step
+
+
+def test_db_path_can_be_overridden_for_the_hosted_copy(monkeypatch, tmp_path):
+    from nudge.sql_agent import graph
+    monkeypatch.setenv("NUDGE_DB_PATH", str(tmp_path / "agent.duckdb"))
+    assert graph.default_db_path() == tmp_path / "agent.duckdb"
+    monkeypatch.delenv("NUDGE_DB_PATH")
+    assert graph.default_db_path().name == "warehouse.duckdb"

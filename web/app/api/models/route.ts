@@ -5,8 +5,8 @@ export async function GET() {
   try {
     const res = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(5_000), cache: "no-store" });
     const data = await res.json();
-    return Response.json({ providers: Array.isArray(data.providers) ? data.providers : [] });
+    return Response.json({ providers: Array.isArray(data.providers) ? data.providers : [], public: data.public === true });
   } catch {
-    return Response.json({ providers: [] });
+    return Response.json({ providers: [], public: false });
   }
 }

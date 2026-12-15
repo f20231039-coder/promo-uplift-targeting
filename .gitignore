@@ -28,3 +28,6 @@ __pycache__/
 # demo video is large; share it outside git (screenshots in docs/media are committed)
 docs/media/demo.webm
 docs/media/_raw/
+
+# assembled deploy bundles (deploy/make_space.py)
+build/

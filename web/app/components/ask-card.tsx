@@ -95,12 +95,17 @@ export function AskCard() {
   const [loading, setLoading] = useState(false);
   const [choice, setChoice] = useState<Choice>("auto");
   const [available, setAvailable] = useState<string[] | null>(null);
+  const [isPublic, setIsPublic] = useState(false); // hosted demo: model chosen automatically
 
   useEffect(() => {
     let live = true;
     fetch("/api/models")
       .then((r) => r.json())
-      .then((d) => { if (live) setAvailable(Array.isArray(d.providers) ? d.providers : []); })
+      .then((d) => {
+        if (!live) return;
+        setAvailable(Array.isArray(d.providers) ? d.providers : []);
+        setIsPublic(d.public === true);
+      })
       .catch(() => { if (live) setAvailable([]); });
     return () => { live = false; };
   }, []);
@@ -142,6 +147,12 @@ export function AskCard() {
     <section className="askcard card" id="ask" aria-labelledby="ask-title">
       <div className="askhead">
         <h2 id="ask-title">Ask the data</h2>
+        {isPublic ? (
+          <div className="modelpick">
+            <span className="mlabel">Model</span>
+            <span className="fixed">Gemini<small>Bedrock backup</small></span>
+          </div>
+        ) : (
         <div className="modelpick" role="radiogroup" aria-label="Language model">
           <span className="mlabel">Model</span>
           {MODELS.map((m) => (
@@ -151,6 +162,7 @@ export function AskCard() {
             </button>
           ))}
         </div>
+        )}
       </div>
       <p className="askstats">Plain English → checked, read-only SQL · {agent.accuracy}% accurate · {agent.attacks} unsafe requests stopped · {MODELS.find((m) => m.id === choice)?.hint}</p>
 

@@ -105,3 +105,59 @@ def test_choosing_a_model_without_a_key_is_rejected(monkeypatch):
 def test_health_lists_available_models(monkeypatch):
     monkeypatch.setattr(api, "available_providers", lambda: ["gemini", "bedrock"])
     assert TestClient(api.app).get("/health").json()["providers"] == ["gemini", "bedrock"]
+
+
+@pytest.fixture
+def public(monkeypatch, two_providers):
+    monkeypatch.setenv("NUDGE_PUBLIC_MODE", "1")
+    monkeypatch.setenv("NUDGE_RATE_LIMIT_PER_HOUR", "3")
+    monkeypatch.setenv("NUDGE_BEDROCK_DAILY_CAP", "1")
+    api.reset_limits()
+    yield
+    api.reset_limits()
+
+
+def test_public_mode_only_allows_auto(monkeypatch, public):
+    monkeypatch.setattr(api, "ask", lambda question, llm=None: _answer())
+    client = TestClient(api.app)
+    assert client.post("/ask", json={"question": "q", "model": "bedrock"}).status_code == 400
+    assert client.post("/ask", json={"question": "q", "model": "gemini"}).status_code == 400
+    assert client.post("/ask", json={"question": "q"}).status_code == 200
+    assert client.get("/health").json()["public"] is True
+
+
+def test_public_mode_rate_limits_each_visitor(monkeypatch, public):
+    monkeypatch.setattr(api, "ask", lambda question, llm=None: _answer())
+    client = TestClient(api.app)
+    alice = {"x-visitor-ip": "1.1.1.1"}
+    codes = [client.post("/ask", json={"question": "q"}, headers=alice).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+    # another visitor is not affected
+    assert client.post("/ask", json={"question": "q"}, headers={"x-visitor-ip": "2.2.2.2"}).status_code == 200
+
+
+def test_public_mode_caps_paid_fallbacks_per_day(monkeypatch, public):
+    calls = []
+
+    def fake_ask(question, llm=None):
+        calls.append(llm.provider)
+        if llm.provider == "gemini":
+            raise RuntimeError("429")
+        return _answer()
+
+    monkeypatch.setattr(api, "ask", fake_ask)
+    client = TestClient(api.app)
+    first = client.post("/ask", json={"question": "q"}, headers={"x-visitor-ip": "a"})
+    assert first.status_code == 200 and first.json()["fallback"] is True
+    second = client.post("/ask", json={"question": "q"}, headers={"x-visitor-ip": "b"})
+    assert second.status_code == 502  # cap of 1 reached: no second paid call
+    assert calls == ["gemini", "bedrock", "gemini"]
+
+
+def test_local_mode_has_no_limits(monkeypatch, two_providers):
+    monkeypatch.delenv("NUDGE_PUBLIC_MODE", raising=False)
+    monkeypatch.setenv("NUDGE_RATE_LIMIT_PER_HOUR", "1")
+    api.reset_limits()
+    monkeypatch.setattr(api, "ask", lambda question, llm=None: _answer())
+    client = TestClient(api.app)
+    assert all(client.post("/ask", json={"question": "q", "model": "bedrock"}).status_code == 200 for _ in range(3))
