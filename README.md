@@ -102,7 +102,7 @@ analysis/
   dashboard/      Power BI dashboard (.pbix + project source)
 app/
   web/            Next.js story page with the "Ask the data" agent
-  deploy/         free hosting bundle for the agent API (Hugging Face Space)
+  deploy/         Docker setup for hosting the agent API (Render)
 docs/             PRD, data notes, architecture, method, screenshots
 ```
 

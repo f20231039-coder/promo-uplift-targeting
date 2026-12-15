@@ -1,12 +1,10 @@
-"""Start the hosted agent API: fetch the small agent database from private storage, then serve on port 7860.
+"""Start the hosted agent API: fetch the agent database from private storage, then serve on $PORT.
 
-Space secrets (set in the Space settings, never in code):
+Environment (set in the host's dashboard, never in code):
   GEMINI_API_KEY            the free Gemini key
   AWS_BEARER_TOKEN_BEDROCK  optional: paid backup when Gemini fails (capped per day)
-  HF_TOKEN                  read token for the private dataset that holds agent.duckdb
-Space variable:
-  NUDGE_DB_REPO             that private dataset, e.g. "your-name/nudge-agent-db"
-The database is downloaded, not stored in the Space, so visitors can only reach it through the guarded agent.
+  HF_TOKEN                  read-only token for the private Hugging Face dataset NUDGE_DB_REPO holding agent.duckdb
+The database is downloaded, not baked into the image, so visitors can only reach it through the guarded agent.
 """
 
 from __future__ import annotations
@@ -35,4 +33,4 @@ def fetch_db(dest: Path) -> None:
 
 if __name__ == "__main__":
     fetch_db(Path(os.environ["NUDGE_DB_PATH"]))
-    uvicorn.run("nudge.sql_agent.api:app", host="0.0.0.0", port=7860)
+    uvicorn.run("nudge.sql_agent.api:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))

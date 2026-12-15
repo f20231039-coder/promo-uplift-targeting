@@ -74,7 +74,7 @@ promo-uplift-targeting/
 │   │   ├── app/components/         # ask card, charts
 │   │   ├── app/api/                # proxies to the Python agent API
 │   │   └── scripts/record-demo.mjs # captioned demo video + README screenshots
-│   └── deploy/                     # free hosting: Hugging Face Space for the agent API
+│   └── deploy/                     # agent-api/: Docker setup for hosting the agent API (Render)
 ├── tests/
 │   ├── test_experiment.py
 │   ├── test_evaluate.py
