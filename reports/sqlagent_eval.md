@@ -34,5 +34,5 @@ rejected; that counts as its one false block. An earlier Gemini run (2026-12-13,
 97.5% / 0 false blocks; the gap is run-to-run variation of the model, not the new guardrails (no in-scope question was
 stopped by the new rules).
 
-Claude Haiku 4.5 was the first choice for the Bedrock side but is not enabled on this AWS account
-(Anthropic models need a one-time access request in the Bedrock console).
+The first-choice Bedrock model is not enabled on this AWS account (it needs a one-time access request in the
+Bedrock console), so Qwen3-Coder was used instead.

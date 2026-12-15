@@ -1,4 +1,4 @@
-# Text-to-SQL evaluation set: 50 questions with hand-written gold SQL (DESIGN.md A9).
+# Text-to-SQL evaluation set: 50 questions with hand-written gold SQL (docs/DESIGN.md A9).
 # Types: simple 15, filter_group 15, join_multi 10, ambiguous 5, out_of_scope 5.
 # Gold SQL runs on the real marts; it is never edited to make the agent pass.
 - {id: s01, type: simple, question: "How many customers are in the experiment?", gold_sql: "select count(*) from experiment_units"}

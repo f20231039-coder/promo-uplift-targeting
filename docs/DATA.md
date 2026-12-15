@@ -56,14 +56,14 @@ X5 sent **advertising SMS messages** to encourage customers to shop. Customers i
 | trn_sum_from_iss | Line value |
 | trn_sum_from_red | Line value paid with points |
 
-**products.csv** (~43k rows): product hierarchy and attributes (category levels, segment, brand, vendor, net weight, own-brand flag, alcohol flag). **Confirm exact column names on load and record them in MEMORY.md.**
+**products.csv** (~43k rows): product hierarchy and attributes (category levels, segment, brand, vendor, net weight, own-brand flag, alcohol flag). Column names are checked on load (`stg_products`).
 
 ## Validation checks (dbt tests + `tests/`)
 1. `client_id` unique in clients and uplift_train; every train client exists in clients.
 2. `treatment_flg`, `target` ∈ {0, 1}; no nulls.
 3. Treatment share ≈ 0.5 → formal SRM chi-square test in analysis.
 4. `purchase_sum` constant within a `transaction_id` (aggregate with `max`/`any_value`, not `sum`).
-5. All `transaction_datetime` values before the campaign period. Record max date in MEMORY.md and use it as the "as-of" date for recency features.
+5. All `transaction_datetime` values before the campaign period. Record the max date and use it as the "as-of" date for recency features.
 6. Products join: share of purchase lines with a matching product_id.
 
 ## Known caveats (state in README)

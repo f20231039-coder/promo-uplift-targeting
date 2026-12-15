@@ -20,7 +20,7 @@ from nudge.config import repo_path
 
 DEFAULT_OLLAMA_MODEL = "qwen3.5:9b"
 DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"  # fast on the free tier (Dec 2026); override with NUDGE_LLM_MODEL
-DEFAULT_BEDROCK_MODEL = "qwen.qwen3-coder-480b-a35b-instruct"  # Claude needs Anthropic access on the account
+DEFAULT_BEDROCK_MODEL = "qwen.qwen3-coder-480b-a35b-instruct"
 BEDROCK_BASE_URL = "https://bedrock-mantle.{region}.api.aws/v1"  # Bedrock's OpenAI-compatible endpoint
 DEFAULT_BEDROCK_REGION = "us-east-1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"

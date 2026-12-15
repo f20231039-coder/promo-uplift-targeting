@@ -11,7 +11,7 @@ If you prefer Tableau Public (also free), the same tables and visuals apply; see
 1. Install Power BI Desktop from the Microsoft Store (free).
 2. From the repo root, refresh the data: `uv run python -m nudge.export`
    This writes 14 tables to `dashboard/data/` as both `.parquet` and `.csv`.
-3. Takeaway titles in this guide use the real numbers from the pipeline run recorded in `MEMORY.md` (Results).
+3. Takeaway titles in this guide use the real numbers from the pipeline run (see the README Results).
    If you re-run the pipeline, update the titles from `agg_experiment_summary`, `agg_model_comparison`
    and `agg_profit_curve`.
 
@@ -83,7 +83,7 @@ Colours: Control grey, SMS teal. Add error bars (*Analytics pane → Error bars*
 Middle right: **scatter chart**, "Covariate balance (SMD)", from `agg_balance`: X = `smd`, Y = `feature`.
 Add constant lines at −0.1 and +0.1 (*Analytics → X-axis constant line*). Colour by `flagged` (teal false / red true).
 
-Bottom: **text box** with the takeaway (from `MEMORY.md` Results):
+Bottom: **text box** with the takeaway (from the README Results):
 "33 extra purchasing customers per 1,000 SMS (63.7% vs 60.3% bought; 95% CI +2.9 to +3.7 pp). Groups were balanced (all |SMD| < 0.01, SRM p = 0.86), so the lift is causal."
 
 ## Page 2: Who responds (segments)

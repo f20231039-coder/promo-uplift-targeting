@@ -4,6 +4,14 @@
 > Many of those users would have ordered anyway, so the money spent on them is wasted.
 > This project analyzes a **real randomized campaign** and finds the customers the promo actually changes.
 
+**At a glance**
+- **The SMS worked:** +3.32 pp purchase rate (95% CI 2.90–3.75) across 200,039 customers in a randomized test.
+- **Target, don't blast:** texting the top 35% by uplift earns **+₽42.6k per 100k customers**; texting everyone loses ₽213
+  (held-out test set; SMS cost and margin are stated assumptions).
+- **Ask it in plain English:** a guarded Text-to-SQL agent answers questions about the campaign, **92.5% accurate**,
+  15/15 unsafe requests stopped, customer IDs never shown.
+- **Stack:** SQL (DuckDB + dbt) · Python (statsmodels, CausalML, LightGBM) · Power BI · LangGraph · FastAPI · Next.js
+
 **Data:** X5 RetailHero, released by X5 Group (a large Russian grocery retailer that also runs online grocery and fast-delivery services) for a 2019 public uplift-modeling competition. It contains a real randomized advertising-SMS experiment: 200,039 labeled customers split ~50/50 into treatment and control, plus 400k customer profiles, 45.8M rows of pre-campaign purchase history and a 43k-item product catalog.
 
 ![The story page: headline result, key numbers and the Ask card](docs/media/01-hero.png)
@@ -78,10 +86,26 @@ make sqleval   # (add-on) Text-to-SQL accuracy + safety evaluation
 ```
 
 ## Tech
-SQL (DuckDB + dbt) · Python 3.11 · scipy / statsmodels · scikit-uplift · CausalML · LightGBM · Power BI (or Tableau Public) · Add-on: LangGraph · sqlglot · Ollama / free LLM API · FastAPI · Next.js (Node.js 26 LTS)
+SQL (DuckDB + dbt) · Python 3.11 · scipy / statsmodels · scikit-uplift · CausalML · LightGBM · Power BI ·
+LangGraph · sqlglot · Gemini (free tier) with Amazon Bedrock as backup · FastAPI · Next.js 16 / React 19 / Tailwind 4 · Playwright
+
+## Project structure
+```
+configs/      paths, split seed, cost assumptions
+nudge_dbt/    dbt project: staging -> intermediate -> marts (features built in SQL)
+src/nudge/    statistics, uplift models, targeting policy, exports
+  sql_agent/  Text-to-SQL agent: guardrails, LangGraph flow, FastAPI, evaluation set
+notebooks/    EDA, experiment readout, uplift and policy
+reports/      decision memo (md + pdf), next-experiment plan, agent evaluation
+dashboard/    Power BI dashboard (.pbix + project source) and build guide
+web/          Next.js story page with the "Ask the data" agent
+deploy/       free hosting bundle for the agent API (Hugging Face Space)
+tests/        pytest suite (statistics, models, policy, agent guardrails)
+docs/         PRD, data notes, architecture, method, screenshots
+```
 
 ## Docs
-[PRD](PRD.md) · [Data](DATA.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tasks](TASKS.md) · [Memory](MEMORY.md)
+[Product requirements](docs/PRD.md) · [Data](docs/DATA.md) · [Architecture](docs/ARCHITECTURE.md) · [Method & design](docs/DESIGN.md)
 
 ## Data credit
 X5 Retail Group, RetailHero Uplift Modeling competition (ods.ai, 2019). Downloaded from the Hugging Face mirror `pytorch-lifestream/retailhero-uplift`.
