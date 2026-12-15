@@ -95,7 +95,8 @@ export function AskCard() {
   const [loading, setLoading] = useState(false);
   const [choice, setChoice] = useState<Choice>("auto");
   const [available, setAvailable] = useState<string[] | null>(null);
-  const [isPublic, setIsPublic] = useState(false); // hosted demo: model chosen automatically
+  // hosted demo: model chosen automatically; null until /api/models answers, so the picker never flashes
+  const [isPublic, setIsPublic] = useState<boolean | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -106,7 +107,7 @@ export function AskCard() {
         setAvailable(Array.isArray(d.providers) ? d.providers : []);
         setIsPublic(d.public === true);
       })
-      .catch(() => { if (live) setAvailable([]); });
+      .catch(() => { if (live) { setAvailable([]); setIsPublic(false); } });
     return () => { live = false; };
   }, []);
   const usable = (id: Choice) => id === "auto" || available === null || available.includes(id);
@@ -148,7 +149,7 @@ export function AskCard() {
       <div className="askhead">
         <h2 id="ask-title">Ask the data</h2>
         {/* hosted site: the model is chosen automatically, so no picker (the line below says which) */}
-        {isPublic ? null : (
+        {isPublic !== false ? null : (
         <div className="modelpick" role="radiogroup" aria-label="Language model">
           <span className="mlabel">Model</span>
           {MODELS.map((m) => (
