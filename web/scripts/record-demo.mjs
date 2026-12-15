@@ -11,9 +11,20 @@ const TMP = join(OUT, "_raw");
 const W = 1440, H = 900;
 mkdirSync(TMP, { recursive: true });
 
-const browser = await chromium.launch({ channel: "msedge" });
+// cream default background: even the first frame, before any page paints, is not white
+const browser = await chromium.launch({ channel: "msedge", args: ["--default-background-color=f5ede3ff"] });
+const warm = await browser.newContext({ viewport: { width: W, height: H } });
+await (await warm.newPage()).goto(URL, { waitUntil: "networkidle" });
+await warm.close();
+
 const context = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: TMP, size: { width: W, height: H } } });
 const page = await context.newPage();
+// paint a title card at once, so the video never opens on a blank white frame
+await page.setContent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#f5ede3;
+  font-family:system-ui,sans-serif;color:#2b1d16"><div style="text-align:center">
+  <div style="font:800 56px system-ui;letter-spacing:-.03em">Who Needs the Nudge?</div>
+  <div style="font:500 24px system-ui;color:#a4561f;margin-top:14px">Promo SMS targeting with uplift modeling</div>
+  </div></body>`);
 const pause = (ms) => page.waitForTimeout(ms);
 
 async function caption(text) {
@@ -23,8 +34,9 @@ async function caption(text) {
       el = document.createElement("div");
       el.id = "demo-caption";
       Object.assign(el.style, { position: "fixed", left: "50%", bottom: "28px", transform: "translateX(-50%)", zIndex: 99,
-        background: "#2b1d16", color: "#f5ede3", font: "600 18px system-ui, sans-serif", padding: "12px 20px",
-        borderRadius: "12px", boxShadow: "0 10px 30px rgba(43,29,22,.3)", maxWidth: "80vw", textAlign: "center" });
+        background: "#2b1d16", color: "#f5ede3", font: "600 24px system-ui, sans-serif", padding: "14px 26px",
+        borderRadius: "12px", boxShadow: "0 10px 30px rgba(43,29,22,.3)", width: "max-content", maxWidth: "90vw",
+        textAlign: "center" });
       document.body.appendChild(el);
     }
     el.textContent = t;
@@ -63,6 +75,7 @@ async function shot(name) {
   await page.screenshot({ path: join(OUT, `${name}.png`) });
 }
 
+await page.waitForTimeout(2200);
 await page.goto(URL, { waitUntil: "networkidle" });
 await pause(800);
 await shot("01-hero");
